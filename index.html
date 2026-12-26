@@ -1,0 +1,3088 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدیرفروش | سیستم یکپارچه مدیریت فروشگاه‌های آنلاین و اینستاگرامی</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Vazirmatn', sans-serif;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-dot {
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-2xl overflow-hidden my-8 fade-in"></div>
+  </div>
+
+  <!-- Auth Screen -->
+  <div id="auth-screen" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-gradient-to-bl from-slate-900 via-indigo-950 to-slate-900"></div>
+
+  <!-- Main App Layout -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold">م</div>
+          <span class="font-extrabold text-lg text-slate-900">مدیرفروش</span>
+        </div>
+      </div>
+      <button onclick="openNewOrderModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs">
+        <span>+ ثبت سفارش</span>
+      </button>
+    </header>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 right-0 h-screen w-72 bg-slate-900 text-slate-300 flex flex-col z-40 transition-transform duration-300 translate-x-full lg:translate-x-0 shrink-0">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-indigo-500/30">
+            م
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-white text-lg tracking-tight">مدیرفروش</h1>
+              <span class="text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-full font-semibold">نسخه تجاری</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">پلتفرم یکپارچه فروشندگان آنلاین</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Active Shop Badge -->
+      <div class="px-4 py-3 mx-3 mt-4 rounded-xl bg-slate-800/80 border border-slate-700/70 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          <div>
+            <div class="text-xs font-bold text-white" id="sidebar-shop-name">فروشگاه من</div>
+            <div class="text-[11px] text-slate-400">اینستاگرام • واتساپ • وب‌سایت</div>
+          </div>
+        </div>
+        <span class="text-[10px] bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-500/20"id="sidebar-plan">FREE</span>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="sidebar-nav">
+        <!-- Populated dynamically via JS -->
+      </nav>
+
+      <!-- Logout -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950/50">
+        <button onclick="logout()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-800/60 text-xs font-medium transition">خروج از حساب</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Desktop Top Header -->
+      <header class="hidden lg:flex bg-white/90 backdrop-blur-md border-b border-slate-200 px-8 py-4 items-center justify-between sticky top-0 z-20">
+        <div>
+          <h2 id="page-title" class="text-xl font-extrabold text-slate-900">داشبورد مدیریتی</h2>
+          <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">نمای کلی وضعیت فروش، موجودی انبار و سود خالص فروشگاه</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Quick Stats Pill -->
+          <div class="hidden xl:flex items-center gap-4 bg-slate-50 border border-slate-200/80 px-4 py-2 rounded-xl text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">درانتظار ارسال:</span>
+              <span id="header-pending-badge" class="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">۰</span>
+            </div>
+            <div class="h-3.5 w-[1px] bg-slate-200"></div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">کالاهای رو به اتمام:</span>
+              <span id="header-lowstock-badge" class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">۰</span>
+            </div>
+          </div>
+
+          <button onclick="openNewPurchaseModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            <span>ثبت خرید کالا (شارژ انبار)</span>
+          </button>
+
+          <button onclick="openNewOrderModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm shadow-indigo-500/20 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span>ثبت سفارش جدید</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <main id="app-view" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
+        <!-- Rendered by JavaScript -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Application Logic & State -->
+  <script>
+    // ============================================================================
+    // 1. UTILITY FUNCTIONS (Persian Formatting & Helpers)
+    // ============================================================================
+    const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+    function toPersianNum(num) {
+      if (num === null || num === undefined) return '۰';
+      return String(num).replace(/\d/g, d => persianDigits[d]);
+    }
+
+    function formatPrice(amount, withUnit = true) {
+      const n = Math.round(Number(amount) || 0);
+      const formatted = n.toLocaleString('en-US').replace(/\d/g, d => persianDigits[d]);
+      return withUnit ? `${formatted} تومان` : formatted;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 border-emerald-700 text-white',
+        info: 'bg-indigo-900 border-indigo-700 text-white',
+        warning: 'bg-amber-900 border-amber-700 text-white',
+        danger: 'bg-rose-900 border-rose-700 text-white'
+      };
+      toast.className = `${colors[type] || colors.success} border px-4 py-3 rounded-xl shadow-lg flex items-center justify-between gap-3 text-xs font-medium pointer-events-auto fade-in`;
+      toast.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-white"></span>
+          <span>${message}</span>
+        </div>
+        <button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100">✕</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4000);
+    }
+
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      const isClosed = sb.classList.contains('translate-x-full');
+      if (isClosed) {
+        sb.classList.remove('translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sb.classList.add('translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    // ============================================================================
+    // 2. CONFIG, SESSION, API LAYER
+    // ============================================================================
+    const API_BASE_URL = 'http://localhost:3000/api'; // هنگام دیپلوی فقط این خط را عوض کنید (مثلاً '/api')
+
+    // مقادیر وضعیت‌ها همان‌طور که بک‌اند ذخیره می‌کند. اگر بک‌اند enum انگلیسی دارد، فقط سمت راست را عوض کنید.
+    const API_ENUMS = {
+      'پرداخت شده': 'پرداخت شده',
+      'در انتظار پرداخت': 'در انتظار پرداخت',
+      'لغو شده': 'لغو شده',
+      'در انتظار ارسال': 'در انتظار ارسال',
+      'در حال بسته‌بندی': 'در حال بسته‌بندی',
+      'ارسال شده': 'ارسال شده',
+      'تحویل شده': 'تحویل شده'
+    };
+    const toApiEnum = label => API_ENUMS[label] || label;
+    const fromApiEnum = value => Object.keys(API_ENUMS).find(k => API_ENUMS[k] === value) || value;
+
+    // پیش‌فرض‌ها؛ اگر GET /subscription این مقادیر را برگرداند، مقدار سرور استفاده می‌شود
+    const PLAN_DEFAULTS = { productLimit: 5, orderLimit: 20, price: 199000, cardNumber: '6037-9900-0000-0000', cardOwner: 'مدیرفروش (کارت تستی)' };
+
+    const TOKEN_KEY = 'token';
+    const SHOP_KEY = 'shop';
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+      del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+    };
+    let token = store.get(TOKEN_KEY);
+
+    // همه رشته‌های دریافتی از سرور escape می‌شوند (جلوگیری از XSS، به‌ویژه در پنل سوپرادمین)
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const unesc = v => String(v ?? '').replace(/&(amp|lt|gt|quot|#39);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[k]));
+    function clean(value, key = '') {
+      if (Array.isArray(value)) return value.map(x => clean(x, key));
+      if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, clean(v, k)]));
+      }
+      // شناسه‌ها داخل onclick قرار می‌گیرند، پس فقط کاراکترهای امن مجازند
+      if (/^(id|_id)$|Id$/.test(key) && value != null) return String(value).replace(/[^\w-]/g, '');
+      return typeof value === 'string' ? esc(value) : value;
+    }
+
+    const toLatinDigits = s => String(s ?? '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
+    function faDate(value) {
+      if (!value) return '-';
+      const d = new Date(value);
+      return isNaN(d) ? value : d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    }
+
+    class ApiError extends Error {
+      constructor(message, status) { super(message); this.status = status; }
+    }
+
+    async function api(path, { method = 'GET', body } = {}) {
+      const headers = {};
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      let res;
+      try {
+        res = await fetch(API_BASE_URL + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+      } catch (e) {
+        throw new ApiError('ارتباط با سرور برقرار نشد. اتصال و اجرای بک‌اند را بررسی کنید.', 0);
+      }
+      let json = null;
+      try { json = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        if (res.status === 401 && !['/auth/login', '/auth/register'].includes(path)) {
+          logout();
+          throw new ApiError('نشست شما منقضی شده است. دوباره وارد شوید.', 401);
+        }
+        const msg = json?.message || (typeof json?.error === 'string' ? json.error : json?.error?.message);
+        throw new ApiError(esc(msg || `خطای سرور (${res.status})`), res.status);
+      }
+      return clean(json);
+    }
+
+    // پشتیبانی از هر دو شکل پاسخ: داده مستقیم یا { data: ... } / { items: [...] }
+    const unwrap = r => (r && !Array.isArray(r) && r.data !== undefined ? r.data : r);
+    function asList(r, ...keys) {
+      const d = unwrap(r);
+      if (Array.isArray(d)) return d;
+      for (const k of [...keys, 'items', 'results']) if (Array.isArray(d?.[k])) return d[k];
+      return [];
+    }
+    const idOf = x => (x && typeof x === 'object' ? x.id ?? x._id : x) ?? '';
+
+    // ----- Normalizers: شکل داده سرور → شکل مورد استفاده رابط کاربری -----
+    function normShop(s = {}) {
+      return {
+        name: s.name || s.shopName || 'فروشگاه من',
+        owner: s.owner || s.ownerName || '',
+        instagram: s.instagram || '',
+        whatsapp: s.whatsapp || '',
+        website: s.website || '',
+        defaultLeadDays: Number(s.defaultLeadDays || 30),
+        defaultPackagingCost: Number(s.defaultPackagingCost || 0)
+      };
+    }
+    const normCategory = c => ({ id: idOf(c), name: c.name || c.title || '' });
+    function normProduct(p) {
+      const cat = p.category && typeof p.category === 'object' ? p.category : null;
+      const categoryId = p.categoryId || (cat ? idOf(cat) : '');
+      return {
+        id: idOf(p),
+        code: p.code || p.sku || '',
+        name: p.name || '',
+        categoryId,
+        category: cat?.name || (typeof p.category === 'string' ? p.category : '') || state.categories.find(c => c.id === categoryId)?.name || 'بدون دسته',
+        buyPrice: Number(p.buyPrice || 0),
+        sellPrice: Number(p.sellPrice || 0),
+        stock: Number(p.stock || 0),
+        minStock: Number(p.minStock || 0),
+        attributes: Array.isArray(p.attributes) ? p.attributes.filter(a => a && a.key) : []
+      };
+    }
+    const normCustomer = c => ({
+      id: idOf(c), name: c.name || '', phone: c.phone || '', city: c.city || '',
+      address: c.address || '', instagram: c.instagram || '', createdAt: c.createdAt
+    });
+    function normOrder(o) {
+      const item = o.items?.[0] || {};
+      const rawDate = o.date || o.createdAt;
+      return {
+        id: idOf(o),
+        number: o.orderNumber || o.code || idOf(o),
+        customerId: o.customerId || idOf(o.customer),
+        customerName: o.customer?.name,
+        productId: o.productId || idOf(o.product) || item.productId || '',
+        productName: o.product?.name || item.product?.name,
+        qty: Number(o.qty ?? o.quantity ?? item.qty ?? item.quantity ?? 0),
+        unitPrice: Number(o.unitPrice ?? item.unitPrice ?? 0),
+        unitCost: Number(o.unitCost ?? item.unitCost ?? 0),
+        channel: o.channel || 'حضوری',
+        paymentStatus: fromApiEnum(o.paymentStatus || 'در انتظار پرداخت'),
+        shippingStatus: fromApiEnum(o.shippingStatus || 'در انتظار ارسال'),
+        rawDate,
+        date: faDate(rawDate),
+        note: o.note || ''
+      };
+    }
+    function normPurchase(p) {
+      return {
+        id: idOf(p), number: p.invoiceNumber || p.code || idOf(p),
+        supplier: p.supplier?.name || p.supplier || p.supplierName || '',
+        productId: p.productId || idOf(p.product), productName: p.product?.name,
+        qty: Number(p.qty ?? p.quantity ?? 0), unitCost: Number(p.unitCost || 0),
+        status: p.status || 'تسویه شده', date: faDate(p.date || p.createdAt)
+      };
+    }
+    const normExpense = e => ({
+      id: idOf(e), title: e.title || '', category: e.category || '', amount: Number(e.amount || 0),
+      note: e.note || '', date: faDate(e.date || e.createdAt)
+    });
+    const normPayment = p => ({
+      id: idOf(p), amount: Number(p.amount || 0), trackingCode: p.trackingCode || '', note: p.note || '',
+      status: String(p.status || 'PENDING').toUpperCase(), date: faDate(p.createdAt || p.date),
+      shopName: p.shop?.name || p.shopName || '-',
+      email: p.shop?.email || p.user?.email || p.email || p.shop?.owner?.email || '-'
+    });
+
+    // ============================================================================
+    // STATE (فقط در حافظه؛ منبع اصلی داده‌ها سرور است)
+    // ============================================================================
+    const emptyState = () => ({
+      user: null, shopInfo: normShop(), categories: [], products: [], customers: [],
+      orders: [], purchases: [], expenses: [], subscription: null, payments: [], adminPayments: [], analytics: {}
+    });
+    let state = emptyState();
+    let currentTab = 'dashboard';
+    let orderFilters = { search: '', channel: 'all', payment: 'all', shipping: 'all' };
+    let productFilters = { search: '', category: 'all', stockStatus: 'all', sortBy: 'salesDesc' };
+    let customerSearch = '';
+    try { state.shopInfo = normShop(clean(JSON.parse(store.get(SHOP_KEY) || '{}'))); } catch (e) {}
+
+    const isSuperAdmin = () => state.user?.role === 'SUPER_ADMIN';
+    function saveShop() {
+      const raw = Object.fromEntries(Object.entries(state.shopInfo).map(([k, v]) => [k, typeof v === 'string' ? unesc(v) : v]));
+      store.set(SHOP_KEY, JSON.stringify(raw));
+    }
+
+    const RESOURCES = {
+      categories: async () => { state.categories = asList(await api('/categories'), 'categories').map(normCategory); },
+      products: async () => { state.products = asList(await api('/products'), 'products').map(normProduct); },
+      customers: async () => { state.customers = asList(await api('/customers'), 'customers').map(normCustomer); },
+      orders: async () => {
+        state.orders = asList(await api('/orders'), 'orders').map(normOrder)
+          .sort((a, b) => (Date.parse(b.rawDate) || 0) - (Date.parse(a.rawDate) || 0));
+      },
+      purchases: async () => { state.purchases = asList(await api('/purchases'), 'purchases').map(normPurchase); },
+      expenses: async () => { state.expenses = asList(await api('/expenses'), 'expenses').map(normExpense); },
+      settings: async () => {
+        const d = unwrap(await api('/settings'));
+        state.shopInfo = normShop(d?.settings || d?.shop || d || {});
+        saveShop();
+      },
+      subscription: async () => {
+        const d = unwrap(await api('/subscription')) || {};
+        state.subscription = d.subscription ? { ...d, ...d.subscription } : d;
+        state.payments = asList(d.payments || d.requests || d.paymentRequests || []).map(normPayment);
+      },
+      analytics: async () => { state.analytics = unwrap(await api('/analytics')) || {}; },
+      admin: async () => { if (isSuperAdmin()) state.adminPayments = asList(await api('/admin/payments'), 'payments').map(normPayment); }
+    };
+
+    // بارگذاری مجدد بخش‌ها؛ خطای یک بخش مانع بقیه نمی‌شود
+    async function refresh(...names) {
+      const session = token;
+      if (names.includes('categories')) {
+        try { await RESOURCES.categories(); } catch (e) { if (token) showToast(e.message, 'danger'); }
+        names = names.filter(n => n !== 'categories');
+      }
+      const results = await Promise.allSettled(names.map(n => RESOURCES[n]()));
+      if (!token || token !== session) return;
+      const failed = results.find(r => r.status === 'rejected');
+      if (failed) showToast(failed.reason.message, 'danger');
+      renderApp();
+    }
+
+    // اجرای یک عملیات تغییردهنده: قفل دکمه، مدیریت خطا و 403، سپس همگام‌سازی با سرور
+    let busy = false;
+    async function mutate(request, { reload = [], success, close = true, planLimited = false } = {}) {
+      if (busy) return false;
+      busy = true;
+      document.body.style.cursor = 'progress';
+      try {
+        await request();
+        if (close) closeModal();
+        await refresh(...reload);
+        if (success) showToast(success);
+        return true;
+      } catch (e) {
+        if (planLimited && e.status === 403) showUpgradeModal(e.message);
+        else if (e.status !== 401) showToast(e.message, 'danger');
+        renderApp();
+        return false;
+      } finally {
+        busy = false;
+        document.body.style.cursor = '';
+      }
+    }
+
+    function showUpgradeModal(message) {
+      openModal(`
+        <div class="p-6 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-4">🚀</div>
+          <h3 class="text-lg font-extrabold text-slate-900">ظرفیت پلن رایگان تمام شده است</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">${message}</p>
+          <div class="mt-6 flex justify-center gap-3">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">فعلاً نه</button>
+            <button onclick="closeModal(); switchTab('subscription')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">ارتقا به پلن حرفه‌ای</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // ============================================================================
+    // AUTH
+    // ============================================================================
+    let authMode = 'login';
+    function showAuth(mode = authMode) {
+      authMode = mode;
+      const el = document.getElementById('auth-screen');
+      el.classList.remove('hidden');
+      const tab = (id, label) => `<button type="button" onclick="showAuth('${id}')" class="flex-1 py-2.5 rounded-lg text-xs font-bold transition ${mode === id ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500'}">${label}</button>`;
+      const field = (id, label, type, extra = '') => `
+        <div>
+          <label for="${id}" class="block font-bold text-slate-700 mb-1.5">${label}</label>
+          <input id="${id}" type="${type}" required ${extra} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500" />
+        </div>`;
+      el.innerHTML = `
+        <div class="min-h-full flex items-center justify-center p-4">
+          <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8 fade-in">
+            <div class="text-center mb-6">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white font-black text-2xl shadow-lg shadow-indigo-500/30">م</div>
+              <h1 class="font-extrabold text-xl text-slate-900 mt-3">مدیرفروش</h1>
+              <p class="text-xs text-slate-500 mt-1">پلتفرم یکپارچه فروشندگان آنلاین</p>
+            </div>
+            <div class="flex gap-1 p-1 rounded-xl bg-slate-100 mb-5">${tab('login', 'ورود')}${tab('register', 'ثبت‌نام فروشگاه جدید')}</div>
+            <form onsubmit="handleAuth(event)" class="space-y-4 text-xs">
+              ${mode === 'register' ? field('auth-shop', 'نام فروشگاه', 'text') + field('auth-owner', 'نام مدیر فروشگاه', 'text') : ''}
+              ${field('auth-email', 'ایمیل', 'email', 'dir="ltr" autocomplete="email"')}
+              ${field('auth-pass', 'رمز عبور', 'password', `dir="ltr" ${mode === 'register' ? 'minlength="6" autocomplete="new-password"' : 'autocomplete="current-password"'}`)}
+              <p id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 text-rose-700 font-bold"></p>
+              <button id="auth-submit" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold disabled:opacity-60">${mode === 'login' ? 'ورود به پنل' : 'ساخت فروشگاه'}</button>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const val = id => document.getElementById(id)?.value.trim();
+      const btn = document.getElementById('auth-submit');
+      const errorEl = document.getElementById('auth-error');
+      const body = { email: val('auth-email'), password: document.getElementById('auth-pass').value };
+      if (authMode === 'register') Object.assign(body, { shopName: val('auth-shop'), name: val('auth-owner') });
+      btn.disabled = true;
+      errorEl.classList.add('hidden');
+      try {
+        token = null;
+        const d = unwrap(await api(`/auth/${authMode}`, { method: 'POST', body }));
+        // توکن خام است (clean فقط کاراکترهای HTML را تغییر می‌دهد که در JWT وجود ندارند)
+        const t = d?.token || d?.accessToken;
+        if (!t) throw new ApiError('پاسخ سرور توکن ندارد.', 500);
+        token = t;
+        store.set(TOKEN_KEY, t);
+        await startSession();
+      } catch (err) {
+        errorEl.innerHTML = err.message;
+        errorEl.classList.remove('hidden');
+        btn.disabled = false;
+      }
+    }
+
+    async function startSession() {
+      const d = unwrap(await api('/auth/me')) || {};
+      state.user = d.user || d;
+      const shop = d.shop || state.user.shop;
+      if (shop) { state.shopInfo = normShop(shop); saveShop(); }
+      document.getElementById('auth-screen').classList.add('hidden');
+      currentTab = 'dashboard';
+      renderApp(true);
+      await refresh('categories', 'settings', 'products', 'customers', 'orders', 'purchases', 'expenses', 'subscription', 'analytics', 'admin');
+    }
+
+    function logout() {
+      token = null;
+      store.del(TOKEN_KEY);
+      store.del(SHOP_KEY);
+      state = emptyState();
+      orderFilters = { search: '', channel: 'all', payment: 'all', shipping: 'all' };
+      productFilters = { search: '', category: 'all', stockStatus: 'all', sortBy: 'salesDesc' };
+      customerSearch = '';
+      closeModal();
+      document.getElementById('app-view').innerHTML = '';
+      showAuth('login');
+    }
+
+    async function boot() {
+      if (!token) return showAuth('login');
+      try {
+        await startSession();
+      } catch (e) {
+        if (e.status === 401) return;
+        // خطای شبکه یا سرور: توکن را نگه می‌داریم و امکان تلاش دوباره می‌دهیم
+        const el = document.getElementById('auth-screen');
+        el.classList.remove('hidden');
+        el.innerHTML = `<div class="min-h-full flex items-center justify-center p-4"><div class="bg-white rounded-2xl p-6 max-w-sm text-center">
+          <p class="text-sm font-bold text-slate-800 leading-7">${e.message}</p>
+          <div class="mt-5 flex justify-center gap-2">
+            <button onclick="boot()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">تلاش دوباره</button>
+            <button onclick="logout()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">خروج</button>
+          </div></div></div>`;
+      }
+    }
+
+    // ============================================================================
+    // 3. ANALYTICS & FINANCIAL COMPUTATION
+    // ============================================================================
+    function getValidOrders() {
+      return state.orders.filter(o => o.shippingStatus !== 'لغو شده' && o.paymentStatus !== 'لغو شده');
+    }
+    const getProductMap = () => Object.fromEntries(state.products.map(p => [p.id, p]));
+    const getCustomerMap = () => Object.fromEntries(state.customers.map(c => [c.id, c]));
+    const orderCustomer = (o, map) => map[o.customerId] || { name: o.customerName || 'مشتری حذف‌شده', phone: '-', city: '-', address: '-', instagram: '-' };
+    const orderProduct = (o, map) => map[o.productId] || { name: o.productName || 'محصول حذف‌شده', code: '-', buyPrice: o.unitCost };
+    const unitCostOf = (o, map) => Number(o.unitCost || map[o.productId]?.buyPrice || 0);
+    const ageInDays = o => { const t = Date.parse(o.rawDate); return isNaN(t) ? 0 : (Date.now() - t) / 86400000; };
+
+    function getProductSales30d(productId) {
+      return getValidOrders()
+        .filter(o => o.productId === productId && ageInDays(o) <= 30)
+        .reduce((sum, o) => sum + o.qty, 0);
+    }
+
+    // سود خالص = درآمد فروش − بهای خرید کالای فروخته‌شده − هزینه‌های جانبی
+    function computeFinancialMetrics() {
+      const validOrders = getValidOrders();
+      const prodMap = getProductMap();
+      let totalRevenue = 0, paidRevenue = 0, unpaidRevenue = 0, totalCOGS = 0, totalItemsSold = 0;
+      validOrders.forEach(o => {
+        const rev = o.unitPrice * o.qty;
+        totalRevenue += rev;
+        totalCOGS += unitCostOf(o, prodMap) * o.qty;
+        totalItemsSold += o.qty;
+        if (o.paymentStatus === 'پرداخت شده') paidRevenue += rev; else unpaidRevenue += rev;
+      });
+      let totalExpenses = state.expenses.reduce((s, e) => s + e.amount, 0);
+
+      // اگر GET /analytics این جمع‌ها را برگرداند، عدد سرور مرجع است
+      const a = state.analytics?.summary || state.analytics || {};
+      const server = (key, fallback) => (Number.isFinite(a[key]) ? a[key] : fallback);
+      totalRevenue = server('totalRevenue', totalRevenue);
+      totalCOGS = server('totalCOGS', totalCOGS);
+      totalExpenses = server('totalExpenses', totalExpenses);
+
+      const grossProfit = totalRevenue - totalCOGS;
+      const netProfit = server('netProfit', grossProfit - totalExpenses);
+      return {
+        totalRevenue, paidRevenue, unpaidRevenue, totalCOGS, grossProfit, totalExpenses, netProfit,
+        grossMargin: totalRevenue > 0 ? Math.round((grossProfit / totalRevenue) * 100) : 0,
+        netMargin: totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 100) : 0,
+        totalOrdersCount: state.orders.length,
+        validOrdersCount: validOrders.length,
+        totalItemsSold,
+        totalCustomersCount: state.customers.length,
+        totalInventoryUnits: state.products.reduce((s, p) => s + p.stock, 0),
+        pendingShipmentOrders: state.orders.filter(o => o.shippingStatus === 'در انتظار ارسال' || o.shippingStatus === 'در حال بسته‌بندی').length,
+        lowStockProducts: state.products.filter(p => p.stock <= p.minStock)
+      };
+    }
+
+    function computeProductAnalytics() {
+      const targetDays = Number(state.shopInfo.defaultLeadDays || 30);
+      return state.products.map(p => {
+        const sales30d = getProductSales30d(p.id);
+        const dailySalesRate = sales30d / 30;
+        const daysOfStockLeft = dailySalesRate > 0 ? Math.floor(p.stock / dailySalesRate) : 999;
+        // پیشنهاد خرید = تقاضای افق پیش‌بینی + حداقل موجودی − موجودی فعلی (فقط وقتی موجودی رو به اتمام است)
+        const needsRestock = sales30d > 0 && (p.stock <= p.minStock || daysOfStockLeft < 18);
+        const suggestedOrderQty = needsRestock ? Math.max(0, Math.ceil(dailySalesRate * targetDays + p.minStock - p.stock)) : 0;
+
+        const unitProfit = p.sellPrice - p.buyPrice;
+        let velocityStatus = 'متعادل', velocityColor = 'indigo';
+        if (sales30d >= 25) { velocityStatus = 'پرفروش (سریع‌گردش)'; velocityColor = 'emerald'; }
+        else if (sales30d <= 5) { velocityStatus = 'کم‌فروش (خواب سرمایه)'; velocityColor = 'rose'; }
+
+        return {
+          ...p, sales30d,
+          dailySalesRate: Number(dailySalesRate.toFixed(2)),
+          daysOfStockLeft, suggestedOrderQty, unitProfit,
+          totalProfit30d: sales30d * unitProfit,
+          revenue30d: sales30d * p.sellPrice,
+          tiedCapital: p.stock * p.buyPrice,
+          velocityStatus, velocityColor
+        };
+      });
+    }
+
+    // روند فروش ۶ هفته اخیر از سفارش‌های واقعی
+    function computeSalesTrend() {
+      const valid = getValidOrders();
+      return [5, 4, 3, 2, 1, 0].map(w => ({
+        label: w === 0 ? 'هفته جاری' : `${toPersianNum(w)} هفته قبل`,
+        val: valid.filter(o => Math.floor(Math.max(0, ageInDays(o)) / 7) === w).reduce((s, o) => s + o.qty * o.unitPrice, 0)
+      }));
+    }
+
+    // ============================================================================
+    // 4. NAVIGATION & SHELL RENDERING
+    // ============================================================================
+    const navItems = [
+      {
+        id: 'dashboard',
+        label: 'داشبورد مدیریتی',
+        subtitle: 'نمای کلی وضعیت فروش، موجودی انبار و سود خالص فروشگاه',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>`
+      },
+      {
+        id: 'orders',
+        label: 'مدیریت سفارش‌ها',
+        subtitle: 'ثبت، پیگیری، تغییر وضعیت پرداخت و ارسال سفارش‌های اینستاگرام، واتساپ و سایت',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>`,
+        badgeKey: 'pendingOrders'
+      },
+      {
+        id: 'customers',
+        label: 'مدیریت مشتریان (CRM)',
+        subtitle: 'بانک اطلاعات مشتریان، آدرس‌ها و پرونده کامل سوابق خرید هر مشتری',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
+      },
+      {
+        id: 'products',
+        label: 'محصولات و موجودی انبار',
+        subtitle: 'مدیریت کالاها، قیمت خرید و فروش، کنترل موجودی و هشدار اتمام کالا',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>`,
+        badgeKey: 'lowStock'
+      },
+      {
+        id: 'purchases',
+        label: 'خرید از تأمین‌کنندگان',
+        subtitle: 'ثبت فاکتورهای خرید از تولیدی و عمده‌فروشان با افزایش خودکار موجودی انبار',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>`
+      },
+      {
+        id: 'analytics',
+        label: 'تحلیل فروش و پیشنهاد خرید',
+        subtitle: 'شناسایی کالاهای پرفروش و کم‌فروش و محاسبه هوشمند زمان و تعداد خرید مجدد',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`,
+        badgeKey: 'reorderSuggestions'
+      },
+      {
+        id: 'finance',
+        label: 'امور مالی و سود و زیان',
+        subtitle: 'محاسبه دقیق سود ناخالص و خالص بر اساس بهای تمام‌شده خرید، هزینه‌های جانبی و مطالبات',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+      },
+      {
+        id: 'settings',
+        label: 'تنظیمات فروشگاه',
+        subtitle: 'پیکربندی مشخصات فروشگاه، دسته‌بندی‌ها و پارامترهای تحلیل موجودی',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
+      },
+      {
+        id: 'subscription',
+        label: 'اشتراک و ارتقای پلن',
+        subtitle: 'پلن فعلی، ظرفیت مصرف‌شده و درخواست فعال‌سازی پلن حرفه‌ای',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l3.5 5L12 3l3.5 5L19 3v14H5V3zm0 18h14"/></svg>`
+      },
+      {
+        id: 'admin',
+        label: 'پنل سوپرادمین',
+        subtitle: 'بررسی و تأیید درخواست‌های پرداخت فروشگاه‌ها',
+        adminOnly: true,
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6-4v6c0 5-3.5 8.5-9 10-5.5-1.5-9-5-9-10V6l9-4 9 4z"/></svg>`
+      }
+    ];
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      if (tabId === 'subscription') refresh('subscription');
+      if (tabId === 'admin') refresh('admin');
+      const sb = document.getElementById('sidebar');
+      if (!sb.classList.contains('translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderBadges() {
+      const metrics = computeFinancialMetrics();
+      const pendingEl = document.getElementById('header-pending-badge');
+      const lowStockEl = document.getElementById('header-lowstock-badge');
+      const shopNameEl = document.getElementById('sidebar-shop-name');
+      if (pendingEl) pendingEl.textContent = toPersianNum(metrics.pendingShipmentOrders);
+      if (lowStockEl) lowStockEl.textContent = toPersianNum(metrics.lowStockProducts.length);
+      if (shopNameEl) shopNameEl.textContent = unesc(state.shopInfo.name);
+      document.getElementById('sidebar-plan').textContent = subscriptionInfo().plan;
+    }
+
+    function renderSidebar() {
+      const metrics = computeFinancialMetrics();
+      const analytics = computeProductAnalytics();
+      const reorderCount = analytics.filter(a => a.suggestedOrderQty > 0).length;
+
+      const badgeValues = {
+        pendingOrders: metrics.pendingShipmentOrders,
+        lowStock: metrics.lowStockProducts.length,
+        reorderSuggestions: reorderCount
+      };
+
+      const navContainer = document.getElementById('sidebar-nav');
+      navContainer.innerHTML = navItems.filter(n => !n.adminOnly || isSuperAdmin()).map(item => {
+        const isActive = currentTab === item.id;
+        const badgeVal = item.badgeKey ? badgeValues[item.badgeKey] : 0;
+        const badgeColor = item.badgeKey === 'lowStock'
+          ? 'bg-rose-500 text-white'
+          : item.badgeKey === 'reorderSuggestions'
+            ? 'bg-amber-400 text-slate-950'
+            : 'bg-indigo-500 text-white';
+
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs font-semibold transition-all ${
+            isActive
+              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+              : 'text-slate-400 hover:bg-slate-800/80 hover:text-white'
+          }">
+            <div class="flex items-center gap-3">
+              ${item.icon}
+              <span>${item.label}</span>
+            </div>
+            ${badgeVal > 0 ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${isActive ? 'bg-white text-indigo-700' : badgeColor}">${toPersianNum(badgeVal)}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderApp(loading = false) {
+      if (currentTab === 'admin' && !isSuperAdmin()) currentTab = 'dashboard';
+      // حفظ فوکوس و متن فیلدها هنگام رندر مجدد
+      const active = document.activeElement;
+      const focusKey = active?.dataset?.focus;
+      const caret = focusKey ? active.selectionStart : null;
+      renderSidebar();
+      updateHeaderBadges();
+
+      const activeNav = navItems.find(n => n.id === currentTab) || navItems[0];
+      const titleEl = document.getElementById('page-title');
+      const subEl = document.getElementById('page-subtitle');
+      if (titleEl) titleEl.textContent = activeNav.label;
+      if (subEl) subEl.textContent = activeNav.subtitle;
+
+      const view = document.getElementById('app-view');
+      if (loading === true) {
+        view.innerHTML = '<div class="py-24 text-center text-sm text-slate-400 animate-pulse">در حال دریافت اطلاعات فروشگاه...</div>';
+        return;
+      }
+      switch (currentTab) {
+        case 'dashboard':
+          view.innerHTML = renderDashboardView();
+          break;
+        case 'orders':
+          view.innerHTML = renderOrdersView();
+          break;
+        case 'customers':
+          view.innerHTML = renderCustomersView();
+          break;
+        case 'products':
+          view.innerHTML = renderProductsView();
+          break;
+        case 'purchases':
+          view.innerHTML = renderPurchasesView();
+          break;
+        case 'analytics':
+          view.innerHTML = renderAnalyticsView();
+          break;
+        case 'finance':
+          view.innerHTML = renderFinanceView();
+          break;
+        case 'settings':
+          view.innerHTML = renderSettingsView();
+          break;
+        case 'subscription':
+          view.innerHTML = renderSubscriptionView();
+          break;
+        case 'admin':
+          view.innerHTML = renderAdminView();
+          break;
+        default:
+          view.innerHTML = renderDashboardView();
+      }
+      if (focusKey) {
+        const el = view.querySelector(`[data-focus="${focusKey}"]`);
+        if (el) { el.focus(); el.setSelectionRange(caret, caret); }
+      }
+    }
+
+    // ============================================================================
+    // 5. VIEW 1: DASHBOARD (داشبورد اصلی)
+    // ============================================================================
+    function renderDashboardView() {
+      const m = computeFinancialMetrics();
+      const analytics = computeProductAnalytics();
+      const topProducts = [...analytics].sort((a, b) => b.sales30d - a.sales30d).slice(0, 5);
+      const lowStockList = analytics.filter(p => p.stock <= p.minStock).sort((a, b) => a.stock - b.stock);
+      const urgentReorders = analytics.filter(p => p.suggestedOrderQty > 0).sort((a, b) => b.sales30d - a.sales30d);
+      const unpaidOrders = state.orders.filter(o => o.paymentStatus === 'در انتظار پرداخت' && o.shippingStatus !== 'لغو شده');
+
+      const custMap = getCustomerMap();
+      const prodMap = getProductMap();
+      const recentOrders = state.orders.slice(0, 6);
+
+      // Channel distribution calculation
+      const validOrders = getValidOrders();
+      const channels = { 'اینستاگرام': 0, 'واتساپ': 0, 'وب‌سایت': 0, 'تلگرام': 0 };
+      validOrders.forEach(o => {
+        channels[o.channel] = (channels[o.channel] || 0) + (o.qty * o.unitPrice);
+      });
+
+      const trendPoints = computeSalesTrend();
+      const maxTrend = Math.max(...trendPoints.map(t => t.val), 1);
+      const lowNames = lowStockList.slice(0, 2).map(p => p.name).join(' و ');
+      const repeatCustomers = state.customers.filter(c => validOrders.filter(o => o.customerId === c.id).length > 1).length;
+
+      return `
+        <div class="space-y-6 fade-in">
+
+          <!-- Smart Actionable Alerts Banner -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Alert 1: Stockout & Reorder Warning -->
+            <div class="bg-gradient-to-l from-rose-50 to-white border border-rose-200 rounded-2xl p-4 flex items-start justify-between gap-3 shadow-2xs">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-xs font-extrabold text-rose-950">هشدار موجودی کالاهای پرفروش</h4>
+                  <p class="text-xs text-rose-700 mt-1 leading-relaxed">
+                    موجودی <strong>${toPersianNum(lowStockList.length)} محصول</strong> ${lowNames ? `(از جمله ${lowNames})` : ''} به حد هشدار رسیده است.
+                  </p>
+                </div>
+              </div>
+              <button onclick="switchTab('analytics')" class="shrink-0 text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg transition">مشاهده پیشنهاد خرید</button>
+            </div>
+
+            <!-- Alert 2: Unpaid Orders -->
+            <div class="bg-gradient-to-l from-amber-50 to-white border border-amber-200 rounded-2xl p-4 flex items-start justify-between gap-3 shadow-2xs">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-xs font-extrabold text-amber-950">پیگیری مبالغ دریافت‌نشده</h4>
+                  <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                    <strong>${toPersianNum(unpaidOrders.length)} سفارش</strong> به ارزش <strong>${formatPrice(m.unpaidRevenue)}</strong> در انتظار تأیید پرداخت مشتری هستند.
+                  </p>
+                </div>
+              </div>
+              <button onclick="switchTab('finance')" class="shrink-0 text-[11px] font-bold bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg transition">پیگیری مالی</button>
+            </div>
+
+            <!-- Alert 3: Pending Shipments -->
+            <div class="bg-gradient-to-l from-indigo-50 to-white border border-indigo-200 rounded-2xl p-4 flex items-start justify-between gap-3 shadow-2xs">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-xs font-extrabold text-indigo-950">آماده‌سازی و ارسال مرسولات</h4>
+                  <p class="text-xs text-indigo-800 mt-1 leading-relaxed">
+                    هم‌اکنون <strong>${toPersianNum(m.pendingShipmentOrders)} سفارش</strong> در صف بسته‌بندی و تحویل به پست/پیک قرار دارند.
+                  </p>
+                </div>
+              </div>
+              <button onclick="switchTab('orders')" class="shrink-0 text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition">مدیریت ارسال</button>
+            </div>
+          </div>
+
+          <!-- 6 Primary KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            <!-- KPI 1: Total Sales -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">مجموع فروش</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 text-base font-black text-slate-900">${formatPrice(m.totalRevenue)}</div>
+              <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                <span class="text-emerald-600 font-semibold">${toPersianNum(m.validOrdersCount)} سفارش موفق</span>
+                <span class="text-slate-400">${toPersianNum(m.totalItemsSold)} عدد کالا</span>
+              </div>
+            </div>
+
+            <!-- KPI 2: Net Profit -->
+            <div class="bg-white p-4 rounded-2xl border border-emerald-200/90 shadow-2xs hover:shadow-md transition relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">سود خالص واقعی</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 text-base font-black ${m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatPrice(m.netProfit)}</div>
+              <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                <span class="text-emerald-600 font-semibold">حاشیه سود: ${toPersianNum(m.netMargin)}٪</span>
+                <span class="text-slate-400">کسر خرید و هزینه</span>
+              </div>
+            </div>
+
+            <!-- KPI 3: Orders Count -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">تعداد سفارش‌ها</span>
+                <div class="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 text-base font-black text-slate-900">${toPersianNum(m.totalOrdersCount)} سفارش</div>
+              <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                <span class="text-violet-600 font-semibold">${toPersianNum(m.validOrdersCount)} سفارش فعال</span>
+                <span class="text-slate-400">۴ کانال فروش</span>
+              </div>
+            </div>
+
+            <!-- KPI 4: Customers Count -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">تعداد مشتریان</span>
+                <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 text-base font-black text-slate-900">${toPersianNum(m.totalCustomersCount)} مشتری</div>
+              <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                <span class="text-sky-600 font-semibold">${toPersianNum(repeatCustomers)} خریدار تکراری</span>
+                <span class="text-slate-400">پرونده فعال</span>
+              </div>
+            </div>
+
+            <!-- KPI 5: Total Inventory -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">موجودی کل انبار</span>
+                <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 text-base font-black text-slate-900">${toPersianNum(m.totalInventoryUnits)} عدد کالا</div>
+              <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                <span class="text-rose-600 font-semibold">${toPersianNum(m.lowStockProducts.length)} کالا کم‌موجود</span>
+                <span class="text-slate-400">در ${toPersianNum(state.products.length)} کد محصول</span>
+              </div>
+            </div>
+
+            <!-- KPI 6: Pending Shipments -->
+            <div class="bg-white p-4 rounded-2xl border border-amber-200/80 shadow-2xs hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">در انتظار ارسال</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+              </div>
+              <div class="mt-3 text-base font-black text-amber-600">${toPersianNum(m.pendingShipmentOrders)} بسته</div>
+              <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                <span class="text-amber-700 font-semibold">نیاز به اقدام امروز</span>
+                <button onclick="switchTab('orders')" class="text-indigo-600 hover:underline font-bold">مشاهده ←</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row (3 Interactive Visual Charts) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Chart 1: Sales Trend Over Time (5 cols) -->
+            <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">نمودار روند فروش در طول زمان</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">فروش هفتگی در ۶ هفته اخیر</p>
+                  </div>
+                  <span class="text-[11px] bg-indigo-50 text-indigo-700 font-bold px-2.5 py-1 rounded-lg">به‌روزرسانی زنده</span>
+                </div>
+
+                <!-- Bar/Area Hybrid Visual Chart -->
+                <div class="h-52 flex items-end justify-between gap-2 pt-8 pb-2 px-2 border-b border-slate-100">
+                  ${trendPoints.map((pt, idx) => {
+                    const heightPct = Math.max(pt.val ? 8 : 0, Math.round((pt.val / maxTrend) * 100));
+                    const isLast = idx === trendPoints.length - 1;
+                    return `
+                      <div class="flex-1 flex flex-col items-center group">
+                        <div class="text-[10px] font-bold ${isLast ? 'text-indigo-600' : 'text-slate-500'} mb-1.5 whitespace-nowrap">
+                          ${toPersianNum((pt.val / 1000000).toFixed(1))} م
+                        </div>
+                        <div class="w-full max-w-[44px] bg-slate-100 rounded-t-xl h-36 flex items-end overflow-hidden p-0.5">
+                          <div style="height: ${heightPct}%" class="w-full rounded-t-lg transition-all duration-500 ${
+                            isLast
+                              ? 'bg-gradient-to-t from-indigo-600 to-violet-500 shadow-md shadow-indigo-500/30'
+                              : 'bg-indigo-200 group-hover:bg-indigo-400'
+                          }"></div>
+                        </div>
+                        <span class="text-[10px] text-slate-500 mt-2 text-center leading-tight font-medium">${pt.label}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Channel Share Footer -->
+              <div class="mt-4 pt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-500 font-medium">سهم کانال‌های دریافت سفارش:</span>
+                <div class="flex items-center gap-3">
+                  <span class="flex items-center gap-1 text-[11px] font-bold text-pink-600"><span class="w-2 h-2 rounded-full bg-pink-500"></span>اینستاگرام (${toPersianNum(Math.round(((channels['اینستاگرام'] || 0) / (m.totalRevenue || 1)) * 100))}٪)</span>
+                  <span class="flex items-center gap-1 text-[11px] font-bold text-emerald-600"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>واتساپ (${toPersianNum(Math.round(((channels['واتساپ'] || 0) / (m.totalRevenue || 1)) * 100))}٪)</span>
+                  <span class="flex items-center gap-1 text-[11px] font-bold text-indigo-600"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>سایت و تلگرام (${toPersianNum(Math.round((((channels['وب‌سایت'] || 0) + (channels['تلگرام'] || 0)) / (m.totalRevenue || 1)) * 100))}٪)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart 2: Revenue vs COGS vs Expenses vs Net Profit (4 cols) -->
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">نمودار درآمد، هزینه و سود خالص</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">تفکیک دقیق درآمد فروش به بهای خرید، هزینه و سود</p>
+                  </div>
+                  <button onclick="switchTab('finance')" class="text-[11px] text-indigo-600 font-bold hover:underline">ریز مالی ←</button>
+                </div>
+
+                <div class="space-y-4 mt-4">
+                  <!-- Bar 1: Revenue -->
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="font-bold text-slate-700">۱. کل درآمد فروش</span>
+                      <span class="font-extrabold text-indigo-600">${formatPrice(m.totalRevenue)} (۱۰۰٪)</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-indigo-600 rounded-full" style="width: 100%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Bar 2: COGS -->
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="font-bold text-slate-700">۲. بهای خرید کالای فروخته‌شده (COGS)</span>
+                      <span class="font-extrabold text-amber-600">${formatPrice(m.totalCOGS)} (${toPersianNum(m.totalRevenue > 0 ? Math.round((m.totalCOGS / m.totalRevenue) * 100) : 0)}٪)</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-amber-500 rounded-full" style="width: ${m.totalRevenue > 0 ? Math.min(100, Math.round((m.totalCOGS / m.totalRevenue) * 100)) : 0}%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Bar 3: Operating Expenses -->
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="font-bold text-slate-700">۳. هزینه‌های جانبی (بسته‌بندی، ارسال، تبلیغ)</span>
+                      <span class="font-extrabold text-rose-600">${formatPrice(m.totalExpenses)} (${toPersianNum(m.totalRevenue > 0 ? Math.round((m.totalExpenses / m.totalRevenue) * 100) : 0)}٪)</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-rose-500 rounded-full" style="width: ${m.totalRevenue > 0 ? Math.min(100, Math.round((m.totalExpenses / m.totalRevenue) * 100)) : 0}%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Bar 4: Net Profit -->
+                  <div class="pt-1">
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="font-black text-emerald-800">۴. سود خالص نهایی فروشگاه</span>
+                      <span class="font-black text-emerald-600">${formatPrice(m.netProfit)} (${toPersianNum(m.netMargin)}٪)</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-emerald-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-emerald-600 rounded-full" style="width: ${Math.max(5, Math.min(100, m.netMargin))}%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">فرمول فعال:</strong> سود خالص = درآمد فروش (${formatPrice(m.totalRevenue, false)}) − بهای تمام‌شده خرید (${formatPrice(m.totalCOGS, false)}) − هزینه‌های جانبی (${formatPrice(m.totalExpenses, false)})
+              </div>
+            </div>
+
+            <!-- Chart 3: Top-Selling Products (3 cols) -->
+            <div class="lg:col-span-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">محصولات پرفروش (۳۰ روزه)</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">رتبه‌بندی بر اساس تعداد فروش</p>
+                  </div>
+                  <button onclick="switchTab('analytics')" class="text-[11px] text-indigo-600 font-bold hover:underline">تحلیل کامل ←</button>
+                </div>
+
+                <div class="space-y-3.5">
+                  ${topProducts.map((p, idx) => {
+                    const maxSales = topProducts[0].sales30d || 1;
+                    const pct = Math.round((p.sales30d / maxSales) * 100);
+                    return `
+                      <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                          <span class="font-bold text-slate-800 truncate max-w-[165px]">${toPersianNum(idx + 1)}. ${p.name}</span>
+                          <span class="font-extrabold text-indigo-600">${toPersianNum(p.sales30d)} عدد</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div class="h-full bg-gradient-to-l from-indigo-600 to-violet-500 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">پرفروش‌ترین کالا:</span>
+                <span class="font-bold text-slate-900">${topProducts[0] ? topProducts[0].name : '-'}</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Widgets: Recent Orders & Low Stock / Reorder Action Table -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Recent Orders Table (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+              <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">سفارش‌های اخیر ثبت‌شده</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">آخرین سفارش‌های دریافتی از اینستاگرام، واتساپ و وب‌سایت</p>
+                </div>
+                <button onclick="switchTab('orders')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-xl">مشاهده همه (${toPersianNum(state.orders.length)})</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-slate-50 text-slate-500 border-b border-slate-100">
+                    <tr>
+                      <th class="py-3 px-4 font-bold">کد سفارش</th>
+                      <th class="py-3 px-4 font-bold">مشتری</th>
+                      <th class="py-3 px-4 font-bold">محصول</th>
+                      <th class="py-3 px-4 font-bold">کانال</th>
+                      <th class="py-3 px-4 font-bold">مبلغ کل</th>
+                      <th class="py-3 px-4 font-bold">وضعیت</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${recentOrders.map(o => {
+                      const c = orderCustomer(o, custMap);
+                      const p = orderProduct(o, prodMap);
+                      const total = o.qty * o.unitPrice;
+                      return `
+                        <tr class="hover:bg-slate-50/80 transition cursor-pointer" onclick="openOrderDetailsModal('${o.id}')">
+                          <td class="py-3 px-4 font-bold text-indigo-600">${o.number}</td>
+                          <td class="py-3 px-4 font-semibold text-slate-800">${c.name}</td>
+                          <td class="py-3 px-4 text-slate-600">${p.name} <span class="text-slate-400">(${toPersianNum(o.qty)}×)</span></td>
+                          <td class="py-3 px-4">${renderChannelBadge(o.channel)}</td>
+                          <td class="py-3 px-4 font-bold text-slate-900">${formatPrice(total)}</td>
+                          <td class="py-3 px-4">${renderShippingBadge(o.shippingStatus)}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Low Stock & Smart Reorder Alerts (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">محصولات رو به اتمام و نیازمند شارژ</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">پیشنهاد خرید هوشمند بر اساس سرعت فروش ۳۰ روز گذشته</p>
+                  </div>
+                  <button onclick="switchTab('analytics')" class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-xl">تحلیل کامل</button>
+                </div>
+
+                <div class="divide-y divide-slate-100">
+                  ${urgentReorders.slice(0, 4).map(item => `
+                    <div class="p-4 hover:bg-slate-50/70 transition flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                          <span class="font-bold text-xs text-slate-900 truncate">${item.name}</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">موجودی: ${toPersianNum(item.stock)} عدد</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">
+                          فروش ۳۰ روزه: <strong class="text-slate-700">${toPersianNum(item.sales30d)} عدد</strong> • پیشنهاد خرید مجدد: <strong class="text-indigo-600">${toPersianNum(item.suggestedOrderQty)} عدد</strong>
+                        </p>
+                      </div>
+                      <button onclick="openQuickRestockModal('${item.id}', ${item.suggestedOrderQty})" class="shrink-0 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-[11px] font-bold px-3 py-2 rounded-xl transition">
+                        + شارژ فوری
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="text-slate-500">مجموع اقلام نیازمند تأمین مجدد: <strong>${toPersianNum(urgentReorders.length)} کالا</strong></span>
+                <button onclick="switchTab('products')" class="font-bold text-indigo-600 hover:underline">مدیریت انبار ←</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    // Badge Helpers
+    function renderChannelBadge(channel) {
+      const styles = {
+        'اینستاگرام': 'bg-pink-50 text-pink-700 border-pink-200',
+        'واتساپ': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'وب‌سایت': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'تلگرام': 'bg-sky-50 text-sky-700 border-sky-200',
+        'حضوری': 'bg-slate-100 text-slate-700 border-slate-200'
+      };
+      return `<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${styles[channel] || styles['حضوری']}">${channel}</span>`;
+    }
+
+    function renderPaymentBadge(status) {
+      const styles = {
+        'پرداخت شده': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'در انتظار پرداخت': 'bg-amber-50 text-amber-700 border-amber-200',
+        'لغو شده': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      return `<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${styles[status] || styles['در انتظار پرداخت']}">${status}</span>`;
+    }
+
+    function renderShippingBadge(status) {
+      const styles = {
+        'در انتظار ارسال': 'bg-amber-50 text-amber-700 border-amber-200',
+        'در حال بسته‌بندی': 'bg-sky-50 text-sky-700 border-sky-200',
+        'ارسال شده': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'تحویل شده': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'لغو شده': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      return `<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${styles[status] || styles['در انتظار ارسال']}">${status}</span>`;
+    }
+
+    // ============================================================================
+    // 6. VIEW 2: ORDERS MANAGEMENT (مدیریت سفارش‌ها)
+    // ============================================================================
+    function renderOrdersView() {
+      const custMap = getCustomerMap();
+      const prodMap = getProductMap();
+
+      const filtered = state.orders.filter(o => {
+        const c = orderCustomer(o, custMap);
+        const p = orderProduct(o, prodMap);
+        const q = orderFilters.search.trim().toLowerCase();
+        const matchSearch = !q || String(o.number).toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || p.name.toLowerCase().includes(q);
+        const matchChannel = orderFilters.channel === 'all' || o.channel === orderFilters.channel;
+        const matchPay = orderFilters.payment === 'all' || o.paymentStatus === orderFilters.payment;
+        const matchShip = orderFilters.shipping === 'all' || o.shippingStatus === orderFilters.shipping;
+        return matchSearch && matchChannel && matchPay && matchShip;
+      });
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Top Action & Filter Bar -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">فهرست جامع سفارش‌ها (${toPersianNum(filtered.length)} مورد)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">ثبت هر سفارش به‌صورت خودکار موجودی انبار، درآمد فروش و سود خالص را به‌روزرسانی می‌کند.</p>
+              </div>
+              <button onclick="openNewOrderModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>ثبت سفارش جدید</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">جست‌وجو (کد، مشتری، محصول)</label>
+                <input type="text" data-focus="orders" value="${esc(orderFilters.search)}" oninput="orderFilters.search = this.value; renderApp();" placeholder="مثلاً: مهسا محمدی یا ORD-1020..." class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 bg-slate-50/60" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">روش ثبت سفارش (پلتفرم)</label>
+                <select onchange="orderFilters.channel = this.value; renderApp();" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:outline-none focus:border-indigo-500">
+                  <option value="all" ${orderFilters.channel === 'all' ? 'selected' : ''}>همه کانال‌ها</option>
+                  <option value="اینستاگرام" ${orderFilters.channel === 'اینستاگرام' ? 'selected' : ''}>اینستاگرام</option>
+                  <option value="واتساپ" ${orderFilters.channel === 'واتساپ' ? 'selected' : ''}>واتساپ</option>
+                  <option value="وب‌سایت" ${orderFilters.channel === 'وب‌سایت' ? 'selected' : ''}>وب‌سایت</option>
+                  <option value="تلگرام" ${orderFilters.channel === 'تلگرام' ? 'selected' : ''}>تلگرام</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">وضعیت پرداخت</label>
+                <select onchange="orderFilters.payment = this.value; renderApp();" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:outline-none focus:border-indigo-500">
+                  <option value="all" ${orderFilters.payment === 'all' ? 'selected' : ''}>همه وضعیت‌های پرداخت</option>
+                  <option value="پرداخت شده" ${orderFilters.payment === 'پرداخت شده' ? 'selected' : ''}>پرداخت شده</option>
+                  <option value="در انتظار پرداخت" ${orderFilters.payment === 'در انتظار پرداخت' ? 'selected' : ''}>در انتظار پرداخت</option>
+                  <option value="لغو شده" ${orderFilters.payment === 'لغو شده' ? 'selected' : ''}>لغو شده</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">وضعیت آماده‌سازی و ارسال</label>
+                <select onchange="orderFilters.shipping = this.value; renderApp();" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:outline-none focus:border-indigo-500">
+                  <option value="all" ${orderFilters.shipping === 'all' ? 'selected' : ''}>همه وضعیت‌های ارسال</option>
+                  <option value="در انتظار ارسال" ${orderFilters.shipping === 'در انتظار ارسال' ? 'selected' : ''}>در انتظار ارسال</option>
+                  <option value="در حال بسته‌بندی" ${orderFilters.shipping === 'در حال بسته‌بندی' ? 'selected' : ''}>در حال بسته‌بندی</option>
+                  <option value="ارسال شده" ${orderFilters.shipping === 'ارسال شده' ? 'selected' : ''}>ارسال شده</option>
+                  <option value="تحویل شده" ${orderFilters.shipping === 'تحویل شده' ? 'selected' : ''}>تحویل شده</option>
+                  <option value="لغو شده" ${orderFilters.shipping === 'لغو شده' ? 'selected' : ''}>لغو شده</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Orders Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3.5 px-4 font-bold">شناسه</th>
+                    <th class="py-3.5 px-4 font-bold">نام مشتری</th>
+                    <th class="py-3.5 px-4 font-bold">محصول و تعداد</th>
+                    <th class="py-3.5 px-4 font-bold">مبلغ سفارش</th>
+                    <th class="py-3.5 px-4 font-bold">پلتفرم</th>
+                    <th class="py-3.5 px-4 font-bold">وضعیت پرداخت</th>
+                    <th class="py-3.5 px-4 font-bold">وضعیت ارسال</th>
+                    <th class="py-3.5 px-4 font-bold">تاریخ ثبت</th>
+                    <th class="py-3.5 px-4 font-bold text-center">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.length === 0 ? `
+                    <tr>
+                      <td colspan="9" class="py-10 text-center text-slate-400">هیچ سفارشی با فیلترهای انتخابی یافت نشد.</td>
+                    </tr>
+                  ` : filtered.map(o => {
+                    const c = orderCustomer(o, custMap);
+                    const p = orderProduct(o, prodMap);
+                    const total = Number(o.qty) * Number(o.unitPrice);
+                    return `
+                      <tr class="hover:bg-slate-50/90 transition">
+                        <td class="py-3.5 px-4 font-extrabold text-indigo-600">
+                          <button onclick="openOrderDetailsModal('${o.id}')" class="hover:underline">${o.number}</button>
+                        </td>
+                        <td class="py-3.5 px-4">
+                          <div class="font-bold text-slate-900">${c.name}</div>
+                          <div class="text-[10px] text-slate-400">${c.phone || ''}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                          <div class="font-semibold text-slate-800">${p.name}</div>
+                          <div class="text-[11px] text-indigo-600 font-bold">${toPersianNum(o.qty)} عدد × ${formatPrice(o.unitPrice, false)}</div>
+                        </td>
+                        <td class="py-3.5 px-4 font-extrabold text-slate-900">${formatPrice(total)}</td>
+                        <td class="py-3.5 px-4">${renderChannelBadge(o.channel)}</td>
+                        <td class="py-3.5 px-4">
+                          <select onchange="quickUpdateOrderPayment('${o.id}', this.value)" class="text-[11px] font-bold rounded-lg px-2 py-1 border cursor-pointer ${
+                            o.paymentStatus === 'پرداخت شده'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : o.paymentStatus === 'در انتظار پرداخت'
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                          }">
+                            <option value="پرداخت شده" ${o.paymentStatus === 'پرداخت شده' ? 'selected' : ''}>پرداخت شده</option>
+                            <option value="در انتظار پرداخت" ${o.paymentStatus === 'در انتظار پرداخت' ? 'selected' : ''}>در انتظار پرداخت</option>
+                            <option value="لغو شده" ${o.paymentStatus === 'لغو شده' ? 'selected' : ''}>لغو شده</option>
+                          </select>
+                        </td>
+                        <td class="py-3.5 px-4">
+                          <select onchange="quickUpdateOrderShipping('${o.id}', this.value)" class="text-[11px] font-bold rounded-lg px-2 py-1 border cursor-pointer ${
+                            o.shippingStatus === 'تحویل شده'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : o.shippingStatus === 'در انتظار ارسال'
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : o.shippingStatus === 'لغو شده'
+                                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                  : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                          }">
+                            <option value="در انتظار ارسال" ${o.shippingStatus === 'در انتظار ارسال' ? 'selected' : ''}>در انتظار ارسال</option>
+                            <option value="در حال بسته‌بندی" ${o.shippingStatus === 'در حال بسته‌بندی' ? 'selected' : ''}>در حال بسته‌بندی</option>
+                            <option value="ارسال شده" ${o.shippingStatus === 'ارسال شده' ? 'selected' : ''}>ارسال شده</option>
+                            <option value="تحویل شده" ${o.shippingStatus === 'تحویل شده' ? 'selected' : ''}>تحویل شده</option>
+                            <option value="لغو شده" ${o.shippingStatus === 'لغو شده' ? 'selected' : ''}>لغو شده</option>
+                          </select>
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-500 font-medium">${o.date}</td>
+                        <td class="py-3.5 px-4">
+                          <div class="flex items-center justify-center gap-1.5">
+                            <button onclick="openOrderDetailsModal('${o.id}')" title="مشاهده جزئیات و سود سفارش" class="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 transition">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </button>
+                            <button onclick="openEditOrderModal('${o.id}')" title="ویرایش سفارش" class="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 transition">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            </button>
+                            <button onclick="deleteOrder('${o.id}')" title="حذف سفارش و بازگشت موجودی" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 transition">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Order Actions & Modals (موجودی انبار توسط سرور مدیریت می‌شود)
+    function orderPayload(o, changes = {}) {
+      const m = { ...o, ...changes };
+      return {
+        customerId: m.customerId, productId: m.productId, qty: m.qty, unitPrice: m.unitPrice, channel: unesc(m.channel),
+        paymentStatus: toApiEnum(m.paymentStatus), shippingStatus: toApiEnum(m.shippingStatus), note: unesc(m.note)
+      };
+    }
+    function updateOrder(orderId, changes, success) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      return mutate(() => api(`/orders/${orderId}`, { method: 'PUT', body: orderPayload(o, changes) }),
+        { reload: ['orders', 'products', 'analytics'], success, planLimited: true });
+    }
+    function quickUpdateOrderPayment(orderId, newStatus) {
+      updateOrder(orderId, { paymentStatus: newStatus }, `وضعیت پرداخت به «${newStatus}» تغییر یافت.`);
+    }
+    function quickUpdateOrderShipping(orderId, newStatus) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const changes = { shippingStatus: newStatus };
+      if (newStatus === 'لغو شده') changes.paymentStatus = 'لغو شده';
+      else if (o.shippingStatus === 'لغو شده') changes.paymentStatus = 'در انتظار پرداخت';
+      updateOrder(orderId, changes, `وضعیت ارسال به «${newStatus}» تغییر یافت.`);
+    }
+    function deleteOrder(orderId) {
+      if (!confirm('این سفارش حذف شود؟')) return;
+      mutate(() => api(`/orders/${orderId}`, { method: 'DELETE' }), { reload: ['orders', 'products', 'analytics'], success: 'سفارش حذف شد.' });
+    }
+
+    function openOrderDetailsModal(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const c = orderCustomer(o, getCustomerMap());
+      const p = orderProduct(o, getProductMap());
+
+      const totalRev = o.qty * o.unitPrice;
+      const totalCost = o.qty * unitCostOf(o, getProductMap());
+      const grossProfit = totalRev - totalCost;
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-extrabold text-slate-900">جزئیات کامل سفارش ${o.number}</h3>
+                ${renderChannelBadge(o.channel)}
+              </div>
+              <p class="text-xs text-slate-500 mt-1">تاریخ ثبت: ${o.date}</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 p-1">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5 text-xs">
+              <div class="font-extrabold text-slate-900 mb-2">مشخصات خریدار</div>
+              <div><span class="text-slate-500">نام مشتری:</span> <strong class="text-slate-800">${c.name}</strong></div>
+              <div><span class="text-slate-500">شماره تماس:</span> <strong class="text-slate-800">${c.phone}</strong></div>
+              <div><span class="text-slate-500">آیدی اینستاگرام:</span> <strong class="text-indigo-600" dir="ltr">${c.instagram || '-'}</strong></div>
+              <div><span class="text-slate-500">آدرس ارسال:</span> <strong class="text-slate-800">${c.city}، ${c.address}</strong></div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-indigo-50/50 border border-indigo-100 space-y-1.5 text-xs">
+              <div class="font-extrabold text-indigo-950 mb-2">کالای سفارش داده‌شده و تراز سود</div>
+              <div><span class="text-slate-500">نام محصول:</span> <strong class="text-slate-900">${p.name} (${p.code})</strong></div>
+              <div><span class="text-slate-500">تعداد و فی فروش:</span> <strong class="text-slate-900">${toPersianNum(o.qty)} عدد × ${formatPrice(o.unitPrice)}</strong></div>
+              <div><span class="text-slate-500">مبلغ کل فاکتور:</span> <strong class="text-indigo-700">${formatPrice(totalRev)}</strong></div>
+              <div><span class="text-slate-500">بهای تمام‌شده خرید کالا:</span> <strong class="text-amber-700">${formatPrice(totalCost)}</strong></div>
+              <div class="pt-1 border-t border-indigo-200/60"><span class="text-slate-600 font-bold">سود ناخالص این سفارش:</span> <strong class="text-emerald-700 font-black">${formatPrice(grossProfit)}</strong></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-100/80 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-500">وضعیت پرداخت:</span>
+              ${renderPaymentBadge(o.paymentStatus)}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-slate-500">وضعیت ارسال:</span>
+              ${renderShippingBadge(o.shippingStatus)}
+            </div>
+            <div class="text-slate-600">توضیحات: <strong>${o.note || 'بدون توضیح اضافه'}</strong></div>
+          </div>
+
+          <div class="mt-6 flex items-center justify-end gap-2">
+            <button onclick="openEditOrderModal('${o.id}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">ویرایش سفارش</button>
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">بستن</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openNewOrderModal() {
+      if (!state.products.length || !state.customers.length) {
+        showToast('برای ثبت سفارش ابتدا حداقل یک محصول و یک مشتری تعریف کنید.', 'warning');
+        return;
+      }
+      openModal(`
+        <form onsubmit="handleCreateOrder(event)" class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">ثبت سفارش جدید مشتری</h3>
+              <p class="text-xs text-slate-500 mt-0.5">ثبت سفارش، کسر خودکار از موجودی انبار و ثبت در محاسبات مالی</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">انتخاب مشتری</label>
+              <select id="new-ord-customer" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500">
+                ${state.customers.map(c => `<option value="${c.id}">${c.name} (${c.phone} - ${c.city})</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">انتخاب محصول از انبار</label>
+              <select id="new-ord-product" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500">
+                ${state.products.map(p => `<option value="${p.id}">${p.name} (موجودی: ${toPersianNum(p.stock)} | فروش: ${formatPrice(p.sellPrice)})</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">تعداد سفارش</label>
+              <input id="new-ord-qty" type="number" min="1" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">روش دریافت سفارش (پلتفرم)</label>
+              <select id="new-ord-channel" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500">
+                <option value="اینستاگرام">دایرکت اینستاگرام</option>
+                <option value="واتساپ">پیامرسان واتساپ</option>
+                <option value="وب‌سایت">وب‌سایت فروشگاه</option>
+                <option value="تلگرام">کانال تلگرام</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">وضعیت پرداخت</label>
+              <select id="new-ord-payment" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500">
+                <option value="پرداخت شده">پرداخت شده (تأیید واریز)</option>
+                <option value="در انتظار پرداخت">در انتظار پرداخت (بیعانه/فاکتور باز)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">وضعیت آماده‌سازی و ارسال</label>
+              <select id="new-ord-shipping" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500">
+                <option value="در انتظار ارسال">در انتظار ارسال</option>
+                <option value="در حال بسته‌بندی">در حال بسته‌بندی</option>
+                <option value="ارسال شده">ارسال شده</option>
+                <option value="تحویل شده">تحویل شده</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1.5">توضیحات سفارش (ویژگی‌ها یا زمان ارسال)</label>
+              <input id="new-ord-note" type="text" placeholder="مثلاً: ارسال با تیپاکس" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold">انصراف</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">ثبت نهایی سفارش و کسر از انبار</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleCreateOrder(e) {
+      e.preventDefault();
+      const customerId = document.getElementById('new-ord-customer').value;
+      const productId = document.getElementById('new-ord-product').value;
+      const qty = Math.max(1, Number(document.getElementById('new-ord-qty').value || 1));
+      const channel = document.getElementById('new-ord-channel').value;
+      const paymentStatus = document.getElementById('new-ord-payment').value;
+      const shippingStatus = document.getElementById('new-ord-shipping').value;
+      const note = document.getElementById('new-ord-note').value.trim();
+
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+      if (product.stock < qty) {
+        showToast(`موجودی «${product.name}» کافی نیست (موجودی فعلی: ${toPersianNum(product.stock)} عدد).`, 'danger');
+        return;
+      }
+      const body = orderPayload({ customerId, productId, qty, unitPrice: product.sellPrice, channel, paymentStatus, shippingStatus, note: esc(note) });
+      mutate(() => api('/orders', { method: 'POST', body }),
+        { reload: ['orders', 'products', 'subscription', 'analytics'], success: 'سفارش ثبت شد.', planLimited: true });
+    }
+
+    function openEditOrderModal(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      openModal(`
+        <form onsubmit="handleEditOrder(event, '${o.id}')" class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <h3 class="text-base font-extrabold text-slate-900">ویرایش سفارش ${o.number}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">مشتری</label>
+              <select id="edit-ord-customer" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                ${state.customers.map(c => `<option value="${c.id}" ${c.id === o.customerId ? 'selected' : ''}>${c.name}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">تعداد کالا</label>
+              <input id="edit-ord-qty" type="number" min="1" value="${o.qty}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">کانال ثبت سفارش</label>
+              <select id="edit-ord-channel" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                ${['اینستاگرام', 'واتساپ', 'وب‌سایت', 'تلگرام'].map(ch => `<option value="${ch}" ${ch === o.channel ? 'selected' : ''}>${ch}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">وضعیت پرداخت</label>
+              <select id="edit-ord-payment" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                ${['پرداخت شده', 'در انتظار پرداخت', 'لغو شده'].map(st => `<option value="${st}" ${st === o.paymentStatus ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">وضعیت ارسال</label>
+              <select id="edit-ord-shipping" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                ${['در انتظار ارسال', 'در حال بسته‌بندی', 'ارسال شده', 'تحویل شده', 'لغو شده'].map(st => `<option value="${st}" ${st === o.shippingStatus ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">توضیحات</label>
+              <input id="edit-ord-note" type="text" value="${o.note || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold">انصراف</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">ذخیره تغییرات</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleEditOrder(e, orderId) {
+      e.preventDefault();
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      updateOrder(orderId, {
+        customerId: document.getElementById('edit-ord-customer').value,
+        qty: Math.max(1, Number(document.getElementById('edit-ord-qty').value || 1)),
+        channel: document.getElementById('edit-ord-channel').value,
+        paymentStatus: document.getElementById('edit-ord-payment').value,
+        shippingStatus: document.getElementById('edit-ord-shipping').value,
+        note: esc(document.getElementById('edit-ord-note').value.trim())
+      }, 'سفارش ویرایش شد.');
+    }
+
+    // ============================================================================
+    // 7. VIEW 3: CUSTOMERS MANAGEMENT (مدیریت مشتریان)
+    // ============================================================================
+    function renderCustomersView() {
+      const validOrders = getValidOrders();
+
+      const enrichedCustomers = state.customers.map(c => {
+        const custOrders = validOrders.filter(o => o.customerId === c.id);
+        const totalSpend = custOrders.reduce((s, o) => s + (o.qty * o.unitPrice), 0);
+        const lastOrderDate = custOrders.length > 0 ? custOrders[0].date : 'بدون خرید';
+        return {
+          ...c,
+          ordersCount: custOrders.length,
+          totalSpend,
+          lastOrderDate
+        };
+      }).filter(c => {
+        const q = customerSearch.trim().toLowerCase();
+        return !q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.city.toLowerCase().includes(q);
+      }).sort((a, b) => b.totalSpend - a.totalSpend);
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Header & Search -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">باشگاه مشتریان و سوابق خرید (${toPersianNum(enrichedCustomers.length)} مشتری)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">اطلاعات تماس، آدرس پستی و مجموع خرید هر مشتری به‌صورت زنده از سفارش‌ها محاسبه می‌شود.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <input type="text" data-focus="customers" value="${esc(customerSearch)}" oninput="customerSearch = this.value; renderApp();" placeholder="جست‌وجوی نام، تلفن یا شهر..." class="px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500 w-56" />
+              <button onclick="openNewCustomerModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shrink-0">
+                + افزودن مشتری جدید
+              </button>
+            </div>
+          </div>
+
+          <!-- Customers Cards / Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3.5 px-4 font-bold">نام مشتری</th>
+                    <th class="py-3.5 px-4 font-bold">شماره تماس و آیدی</th>
+                    <th class="py-3.5 px-4 font-bold">شهر و آدرس پستی</th>
+                    <th class="py-3.5 px-4 font-bold">تعداد خریدها</th>
+                    <th class="py-3.5 px-4 font-bold">مجموع خرید مشتری</th>
+                    <th class="py-3.5 px-4 font-bold">آخرین تاریخ خرید</th>
+                    <th class="py-3.5 px-4 font-bold text-center">سوابق خرید</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${enrichedCustomers.map((c, idx) => `
+                    <tr class="hover:bg-slate-50/90 transition">
+                      <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-2.5">
+                          <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold flex items-center justify-center text-xs">
+                            ${c.name.charAt(0)}
+                          </div>
+                          <div>
+                            <div class="font-extrabold text-slate-900">${c.name}</div>
+                            ${idx < 3 && c.totalSpend > 0 ? `<span class="text-[10px] text-amber-600 font-bold">★ مشتری وفادار (VIP)</span>` : ''}
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-800">${c.phone}</div>
+                        <div class="text-[11px] text-indigo-600" dir="ltr">${c.instagram || '-'}</div>
+                      </td>
+                      <td class="py-3.5 px-4 max-w-xs">
+                        <span class="font-bold text-slate-800">${c.city}:</span>
+                        <span class="text-slate-600"> ${c.address}</span>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-800">${toPersianNum(c.ordersCount)} نوبت</span>
+                      </td>
+                      <td class="py-3.5 px-4 font-black text-emerald-700">${formatPrice(c.totalSpend)}</td>
+                      <td class="py-3.5 px-4 text-slate-500 font-medium">${c.lastOrderDate}</td>
+                      <td class="py-3.5 px-4 text-center">
+                        <button onclick="openCustomerHistoryModal('${c.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold text-[11px] transition">
+                          مشاهده سوابق خرید
+                        </button>
+                        <button onclick="deleteCustomer('${c.id}')" title="حذف مشتری" class="mr-1 px-2 py-1.5 rounded-xl text-slate-400 hover:text-rose-600">✕</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openCustomerHistoryModal(customerId) {
+      const c = state.customers.find(x => x.id === customerId);
+      if (!c) return;
+      const prodMap = getProductMap();
+      const custOrders = state.orders.filter(o => o.customerId === c.id);
+      const totalValidSpend = custOrders
+        .filter(o => o.shippingStatus !== 'لغو شده' && o.paymentStatus !== 'لغو شده')
+        .reduce((s, o) => s + (o.qty * o.unitPrice), 0);
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">پرونده و سوابق خرید: ${c.name}</h3>
+              <p class="text-xs text-slate-500 mt-1">${c.phone} • ${c.city}، ${c.address}</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 my-4 text-center">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
+              <div class="text-[11px] text-slate-500">تعداد کل سفارش‌ها</div>
+              <div class="text-sm font-black text-slate-900 mt-1">${toPersianNum(custOrders.length)} سفارش</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/60">
+              <div class="text-[11px] text-emerald-700">مجموع خرید موفق</div>
+              <div class="text-sm font-black text-emerald-800 mt-1">${formatPrice(totalValidSpend)}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200/60">
+              <div class="text-[11px] text-indigo-700">آیدی ارتباطی</div>
+              <div class="text-sm font-black text-indigo-800 mt-1" dir="ltr">${c.instagram || '-'}</div>
+            </div>
+          </div>
+
+          <div class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-right text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3">کد سفارش</th>
+                  <th class="py-2.5 px-3">محصول خریداری‌شده</th>
+                  <th class="py-2.5 px-3">تعداد</th>
+                  <th class="py-2.5 px-3">مبلغ کل</th>
+                  <th class="py-2.5 px-3">تاریخ</th>
+                  <th class="py-2.5 px-3">وضعیت</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${custOrders.length === 0 ? `
+                  <tr><td colspan="6" class="py-6 text-center text-slate-400">هنوز سفارشی برای این مشتری ثبت نشده است.</td></tr>
+                ` : custOrders.map(o => {
+                  const p = orderProduct(o, prodMap);
+                  return `
+                    <tr>
+                      <td class="py-2.5 px-3 font-bold text-indigo-600">${o.number}</td>
+                      <td class="py-2.5 px-3 font-semibold text-slate-800">${p.name}</td>
+                      <td class="py-2.5 px-3">${toPersianNum(o.qty)} عدد</td>
+                      <td class="py-2.5 px-3 font-bold">${formatPrice(o.qty * o.unitPrice)}</td>
+                      <td class="py-2.5 px-3 text-slate-500">${o.date}</td>
+                      <td class="py-2.5 px-3">${renderShippingBadge(o.shippingStatus)}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-5 flex justify-end">
+            <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">بستن</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openNewCustomerModal() {
+      openModal(`
+        <form onsubmit="handleCreateCustomer(event)" class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <h3 class="text-base font-extrabold text-slate-900">ثبت مشتری جدید در باشگاه مشتریان</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">نام و نام خانوادگی</label>
+              <input id="new-cust-name" type="text" required placeholder="مثلاً: پریناز شریفی" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">شماره موبایل</label>
+              <input id="new-cust-phone" type="text" required placeholder="۰۹۱۲..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">شهر</label>
+              <input id="new-cust-city" type="text" required placeholder="تهران" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">آیدی اینستاگرام</label>
+              <input id="new-cust-ig" type="text" placeholder="@parinaz_sh" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1.5">آدرس دقیق پستی</label>
+              <input id="new-cust-address" type="text" required placeholder="خیابان، کوچه، پلاک، واحد..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">انصراف</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">ذخیره مشتری</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleCreateCustomer(e) {
+      e.preventDefault();
+      const val = id => document.getElementById(id).value.trim();
+      const body = {
+        name: val('new-cust-name'), phone: toLatinDigits(val('new-cust-phone')), city: val('new-cust-city'),
+        instagram: val('new-cust-ig'), address: val('new-cust-address')
+      };
+      mutate(() => api('/customers', { method: 'POST', body }), { reload: ['customers'], success: 'مشتری جدید اضافه شد.' });
+    }
+
+    function deleteCustomer(id) {
+      const c = state.customers.find(x => x.id === id);
+      if (!c || !confirm(`مشتری «${unesc(c.name)}» حذف شود؟`)) return;
+      mutate(() => api(`/customers/${id}`, { method: 'DELETE' }), { reload: ['customers', 'orders'], success: 'مشتری حذف شد.' });
+    }
+
+    // ============================================================================
+    // 8. VIEW 4: PRODUCTS & INVENTORY (مدیریت محصولات و موجودی)
+    // ============================================================================
+    function renderProductsView() {
+      const analytics = computeProductAnalytics();
+      const topSelling = [...analytics].sort((a, b) => b.sales30d - a.sales30d)[0];
+      const slowMoving = [...analytics].sort((a, b) => a.sales30d - b.sales30d)[0];
+      const lowStockCount = analytics.filter(p => p.stock <= p.minStock).length;
+
+      let filtered = analytics.filter(p => {
+        const q = productFilters.search.trim().toLowerCase();
+        const matchQ = !q || [p.name, p.code, ...p.attributes.map(a => `${a.key} ${a.value}`)].some(t => String(t).toLowerCase().includes(q));
+        const matchCat = productFilters.category === 'all' || p.categoryId === productFilters.category;
+        const matchStock = productFilters.stockStatus === 'all'
+          || (productFilters.stockStatus === 'low' && p.stock <= p.minStock)
+          || (productFilters.stockStatus === 'ok' && p.stock > p.minStock);
+        return matchQ && matchCat && matchStock;
+      });
+
+      if (productFilters.sortBy === 'salesDesc') filtered.sort((a, b) => b.sales30d - a.sales30d);
+      if (productFilters.sortBy === 'salesAsc') filtered.sort((a, b) => a.sales30d - b.sales30d);
+      if (productFilters.sortBy === 'stockAsc') filtered.sort((a, b) => a.stock - b.stock);
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Top Highlight Cards (Best-Seller, Slow-Mover, Low-Stock Filter) -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-2xs flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">پرفروش‌ترین محصول ماه</span>
+                <h4 class="text-sm font-extrabold text-slate-900 mt-2">${topSelling ? topSelling.name : '-'}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">فروش ۳۰ روزه: <strong>${toPersianNum(topSelling ? topSelling.sales30d : 0)} عدد</strong> • سود واحد: ${formatPrice(topSelling ? topSelling.unitProfit : 0)}</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black">🔥</div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-2xs flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">کم‌فروش‌ترین محصول (راکد)</span>
+                <h4 class="text-sm font-extrabold text-slate-900 mt-2">${slowMoving ? slowMoving.name : '-'}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">فروش ۳۰ روزه: <strong>${toPersianNum(slowMoving ? slowMoving.sales30d : 0)} عدد</strong> • موجودی انبار: ${toPersianNum(slowMoving ? slowMoving.stock : 0)} عدد</p>
+              </div>
+              <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center font-black">📉</div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-2xs flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full">کالاهای رو به اتمام</span>
+                <h4 class="text-sm font-extrabold text-rose-900 mt-2">${toPersianNum(lowStockCount)} محصول زیر حداقل موجودی</h4>
+                <p class="text-xs text-slate-500 mt-0.5">نیازمند ثبت سفارش خرید از تولیدی/تأمین‌کننده</p>
+              </div>
+              <button onclick="productFilters.stockStatus = productFilters.stockStatus === 'low' ? 'all' : 'low'; renderApp();" class="px-3 py-2 rounded-xl text-xs font-bold ${productFilters.stockStatus === 'low' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 hover:bg-rose-100'} transition">
+                ${productFilters.stockStatus === 'low' ? 'نمایش همه' : 'فیلتر کم‌موجودها'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Controls & Filter Bar -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">مدیریت کالاها و موجودی انبار (${toPersianNum(filtered.length)} محصول)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">با دکمه‌های + و − می‌توانید موجودی را به صورت دستی تعدیل کنید یا فاکتور خرید جدید از تأمین‌کننده ثبت نمایید.</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button onclick="openNewPurchaseModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition">
+                  + ثبت خرید از تأمین‌کننده
+                </button>
+                <button onclick="openNewProductModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                  + تعریف محصول جدید
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">جست‌وجوی نام یا کد محصول</label>
+                <input type="text" data-focus="products" value="${esc(productFilters.search)}" oninput="productFilters.search = this.value; renderApp();" placeholder="نام، کد یا ویژگی..." class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">دسته‌بندی</label>
+                <select onchange="productFilters.category = this.value; renderApp();" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60">
+                  <option value="all" ${productFilters.category === 'all' ? 'selected' : ''}>همه دسته‌بندی‌ها</option>
+                  ${state.categories.map(c => `<option value="${c.id}" ${productFilters.category === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">وضعیت موجودی</label>
+                <select onchange="productFilters.stockStatus = this.value; renderApp();" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60">
+                  <option value="all" ${productFilters.stockStatus === 'all' ? 'selected' : ''}>همه کالاها</option>
+                  <option value="low" ${productFilters.stockStatus === 'low' ? 'selected' : ''}>فقط کالاهای رو به اتمام (کمتر از حد مجاز)</option>
+                  <option value="ok" ${productFilters.stockStatus === 'ok' ? 'selected' : ''}>موجودی کافی</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">مرتب‌سازی</label>
+                <select onchange="productFilters.sortBy = this.value; renderApp();" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/60">
+                  <option value="salesDesc" ${productFilters.sortBy === 'salesDesc' ? 'selected' : ''}>پرفروش‌ترین در ۳۰ روز اخیر</option>
+                  <option value="salesAsc" ${productFilters.sortBy === 'salesAsc' ? 'selected' : ''}>کم‌فروش‌ترین در ۳۰ روز اخیر</option>
+                  <option value="stockAsc" ${productFilters.sortBy === 'stockAsc' ? 'selected' : ''}>کمترین موجودی انبار</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          ${renderCategoryManager()}
+
+          <!-- Products Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3.5 px-4 font-bold">کد و نام محصول</th>
+                    <th class="py-3.5 px-4 font-bold">دسته‌بندی</th>
+                    <th class="py-3.5 px-4 font-bold">قیمت خرید (واحد)</th>
+                    <th class="py-3.5 px-4 font-bold">قیمت فروش (واحد)</th>
+                    <th class="py-3.5 px-4 font-bold">سود ناخالص واحد</th>
+                    <th class="py-3.5 px-4 font-bold text-center">موجودی فعلی</th>
+                    <th class="py-3.5 px-4 font-bold text-center">حداقل موجودی</th>
+                    <th class="py-3.5 px-4 font-bold text-center">فروش ۳۰ روزه</th>
+                    <th class="py-3.5 px-4 font-bold text-center">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.map(p => {
+                    const isLow = p.stock <= p.minStock;
+                    return `
+                      <tr class="hover:bg-slate-50/90 transition ${isLow ? 'bg-rose-50/30' : ''}">
+                        <td class="py-3.5 px-4">
+                          <div class="font-extrabold text-slate-900">${p.name}</div>
+                          <div class="text-[10px] text-slate-400 font-mono">${p.code}</div>
+                          ${renderAttributeTags(p.attributes)}
+                        </td>
+                        <td class="py-3.5 px-4">
+                          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]">${p.category}</span>
+                        </td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-600">${formatPrice(p.buyPrice)}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-slate-900">${formatPrice(p.sellPrice)}</td>
+                        <td class="py-3.5 px-4 font-bold text-emerald-600">+${formatPrice(p.unitProfit)}</td>
+                        <td class="py-3.5 px-4">
+                          <div class="flex items-center justify-center gap-2">
+                            <button onclick="adjustStock('${p.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-200 hover:bg-rose-500 hover:text-white font-bold flex items-center justify-center transition">−</button>
+                            <span class="min-w-[42px] text-center font-black text-sm ${isLow ? 'text-rose-600' : 'text-slate-900'}">${toPersianNum(p.stock)}</span>
+                            <button onclick="adjustStock('${p.id}', 1)" class="w-6 h-6 rounded-lg bg-slate-200 hover:bg-emerald-500 hover:text-white font-bold flex items-center justify-center transition">+</button>
+                          </div>
+                          ${isLow ? `<div class="text-[10px] text-center font-bold text-rose-600 mt-0.5">رو به اتمام!</div>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 text-center font-semibold text-slate-500">${toPersianNum(p.minStock)} عدد</td>
+                        <td class="py-3.5 px-4 text-center">
+                          <span class="px-2.5 py-1 rounded-full font-extrabold ${p.sales30d >= 25 ? 'bg-emerald-50 text-emerald-700' : p.sales30d <= 5 ? 'bg-amber-50 text-amber-700' : 'bg-indigo-50 text-indigo-700'}">
+                            ${toPersianNum(p.sales30d)} عدد
+                          </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                          <div class="flex items-center justify-center gap-1.5">
+                            <button onclick="openQuickRestockModal('${p.id}', ${p.suggestedOrderQty || 20})" title="ثبت خرید از تأمین‌کننده" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-bold text-[11px] transition">
+                              شارژ انبار
+                            </button>
+                            <button onclick="openEditProductModal('${p.id}')" title="ویرایش محصول" class="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-700 transition">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            </button>
+                            <button onclick="deleteProduct('${p.id}')" title="حذف محصول" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700">✕</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ----- Dynamic attributes -----
+    function renderAttributeTags(attrs) {
+      if (!attrs?.length) return '';
+      return `<div class="flex flex-wrap gap-1 mt-1.5">${attrs.map(a => `<span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${a.key}: ${a.value}</span>`).join('')}</div>`;
+    }
+    function attributeRow(key = '', value = '') {
+      return `<div class="attr-row flex gap-2">
+        <input class="attr-key flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50" placeholder="نام ویژگی (مثلاً رنگ)" value="${key}" />
+        <input class="attr-value flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50" placeholder="مقدار (مثلاً مشکی)" value="${value}" />
+        <button type="button" onclick="this.parentElement.remove()" title="حذف ویژگی" class="px-2 text-slate-400 hover:text-rose-600">✕</button>
+      </div>`;
+    }
+    function addAttributeRow() {
+      document.getElementById('attr-rows').insertAdjacentHTML('beforeend', attributeRow());
+    }
+
+    function productPayload(p) {
+      return {
+        name: unesc(p.name), code: unesc(p.code), categoryId: p.categoryId || null,
+        buyPrice: p.buyPrice, sellPrice: p.sellPrice, stock: p.stock, minStock: p.minStock,
+        attributes: p.attributes.map(a => ({ key: unesc(a.key), value: unesc(a.value) }))
+      };
+    }
+
+    function adjustStock(productId, delta) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+      const stock = Math.max(0, p.stock + delta);
+      mutate(() => api(`/products/${productId}`, { method: 'PUT', body: productPayload({ ...p, stock }) }),
+        { reload: ['products'], success: `موجودی به ${toPersianNum(stock)} عدد تغییر یافت.`, close: false });
+    }
+
+    function productForm(p = null) {
+      const input = (id, label, value, type = 'text', extra = '') => `
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">${label}</label>
+          <input id="${id}" type="${type}" value="${value}" ${extra} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+        </div>`;
+      openModal(`
+        <form onsubmit="handleSaveProduct(event, ${p ? `'${p.id}'` : 'null'})" class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <h3 class="text-base font-extrabold text-slate-900">${p ? `ویرایش محصول: ${p.name}` : 'افزودن محصول جدید به انبار'}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-xs">
+            ${input('prod-name', 'نام محصول', p?.name ?? '', 'text', 'required')}
+            ${input('prod-code', 'کد محصول (SKU)', p?.code ?? '', 'text', 'required dir="ltr"')}
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">دسته‌بندی</label>
+              <select id="prod-cat" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                <option value="">بدون دسته‌بندی</option>
+                ${state.categories.map(c => `<option value="${c.id}" ${c.id === p?.categoryId ? 'selected' : ''}>${c.name}</option>`).join('')}
+              </select>
+            </div>
+            ${input('prod-buy', 'قیمت خرید واحد (تومان)', p?.buyPrice ?? '', 'number', 'required min="0"')}
+            ${input('prod-sell', 'قیمت فروش واحد (تومان)', p?.sellPrice ?? '', 'number', 'required min="0"')}
+            ${input('prod-stock', 'موجودی انبار (تعداد)', p?.stock ?? 0, 'number', 'required min="0"')}
+            ${input('prod-min', 'حداقل موجودی (نقطه هشدار)', p?.minStock ?? 5, 'number', 'required min="0"')}
+            <div class="sm:col-span-2 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-slate-700">ویژگی‌های محصول</span>
+                <button type="button" onclick="addAttributeRow()" class="text-indigo-600 font-bold">+ افزودن ویژگی</button>
+              </div>
+              <div id="attr-rows" class="space-y-2">${(p?.attributes || []).map(a => attributeRow(a.key, a.value)).join('')}</div>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">انصراف</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">${p ? 'ذخیره تغییرات' : 'ثبت محصول در انبار'}</button>
+          </div>
+        </form>
+      `);
+    }
+    const openNewProductModal = () => productForm();
+    function openEditProductModal(id) {
+      const p = state.products.find(x => x.id === id);
+      if (p) productForm(p);
+    }
+
+    function handleSaveProduct(e, editId = null) {
+      e.preventDefault();
+      const val = id => document.getElementById(id).value.trim();
+      const attributes = [...document.querySelectorAll('.attr-row')]
+        .map(r => ({ key: r.querySelector('.attr-key').value.trim(), value: r.querySelector('.attr-value').value.trim() }))
+        .filter(a => a.key || a.value);
+      if (attributes.some(a => !a.key || !a.value)) {
+        showToast('برای هر ویژگی، هم نام و هم مقدار را وارد کنید.', 'warning');
+        return;
+      }
+      const body = {
+        name: val('prod-name'), code: val('prod-code'), categoryId: val('prod-cat') || null,
+        buyPrice: Number(val('prod-buy')), sellPrice: Number(val('prod-sell')),
+        stock: Number(val('prod-stock')), minStock: Number(val('prod-min')), attributes
+      };
+      mutate(() => api(editId ? `/products/${editId}` : '/products', { method: editId ? 'PUT' : 'POST', body }),
+        { reload: ['products', 'subscription', 'analytics'], success: editId ? 'محصول به‌روزرسانی شد.' : 'محصول اضافه شد.', planLimited: true });
+    }
+
+    function deleteProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p || !confirm(`محصول «${unesc(p.name)}» حذف شود؟`)) return;
+      mutate(() => api(`/products/${id}`, { method: 'DELETE' }), { reload: ['products', 'subscription', 'analytics'], success: 'محصول حذف شد.' });
+    }
+
+    // ============================================================================
+    // 9. VIEW 5: SUPPLIER PURCHASES (خرید از تأمین‌کنندگان)
+    // ============================================================================
+    function renderPurchasesView() {
+      const prodMap = getProductMap();
+      const totalPurchaseVolume = state.purchases.reduce((s, pur) => s + (pur.qty * pur.unitCost), 0);
+
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">مدیریت خرید کالا از تأمین‌کنندگان و تولیدی‌ها</h3>
+              <p class="text-xs text-slate-500 mt-0.5">ثبت هر فاکتور خرید جدید، به‌طور خودکار موجودی محصول را در انبار افزایش داده و قیمت خرید را به‌روز می‌کند.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-left bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+                <span class="text-slate-500">حجم کل خرید ثبت‌شده:</span>
+                <strong class="text-slate-900 mr-1">${formatPrice(totalPurchaseVolume)}</strong>
+              </div>
+              <button onclick="openNewPurchaseModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl">
+                + ثبت خرید جدید از تأمین‌کننده
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3.5 px-4 font-bold">شماره فاکتور</th>
+                    <th class="py-3.5 px-4 font-bold">نام تأمین‌کننده / تولیدی</th>
+                    <th class="py-3.5 px-4 font-bold">محصول خریداری‌شده</th>
+                    <th class="py-3.5 px-4 font-bold">تعداد وارده به انبار</th>
+                    <th class="py-3.5 px-4 font-bold">قیمت خرید واحد</th>
+                    <th class="py-3.5 px-4 font-bold">مبلغ کل فاکتور</th>
+                    <th class="py-3.5 px-4 font-bold">تاریخ</th>
+                    <th class="py-3.5 px-4 font-bold">وضعیت تسویه</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.purchases.map(pur => {
+                    const p = prodMap[pur.productId] || { name: pur.productName || 'محصول حذف‌شده' };
+                    return `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 font-extrabold text-indigo-600">${pur.number}</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-900">${pur.supplier}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-800">${p.name}</td>
+                        <td class="py-3.5 px-4 font-extrabold text-emerald-600">+${toPersianNum(pur.qty)} عدد</td>
+                        <td class="py-3.5 px-4 text-slate-600">${formatPrice(pur.unitCost)}</td>
+                        <td class="py-3.5 px-4 font-black text-slate-900">${formatPrice(pur.qty * pur.unitCost)}</td>
+                        <td class="py-3.5 px-4 text-slate-500">${pur.date}</td>
+                        <td class="py-3.5 px-4">
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${pur.status === 'تسویه شده' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">${pur.status}</span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openNewPurchaseModal(defaultProductId = null, defaultQty = 30) {
+      const selectedProd = state.products.find(p => p.id === defaultProductId) || state.products[0];
+      if (!selectedProd) {
+        showToast('ابتدا یک محصول تعریف کنید.', 'warning');
+        return;
+      }
+      openModal(`
+        <form onsubmit="handleCreatePurchase(event)" class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">ثبت فاکتور خرید جدید از تأمین‌کننده (شارژ انبار)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">با ثبت این فرم، موجودی محصول در انبار فوراً افزایش می‌یابد.</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">انتخاب محصول</label>
+              <select id="pur-product" onchange="document.getElementById('pur-cost').value = getProductMap()[this.value].buyPrice" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                ${state.products.map(p => `<option value="${p.id}" ${p.id === selectedProd.id ? 'selected' : ''}>${p.name} (موجودی فعلی: ${toPersianNum(p.stock)})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">نام تأمین‌کننده / تولیدی</label>
+              <input id="pur-supplier" type="text" required placeholder="نام تأمین‌کننده" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">تعداد خریداری‌شده</label>
+              <input id="pur-qty" type="number" min="1" value="${defaultQty}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">قیمت خرید هر واحد (تومان)</label>
+              <input id="pur-cost" type="number" min="0" value="${selectedProd.buyPrice}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">وضعیت تسویه با تأمین‌کننده</label>
+              <select id="pur-status" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                <option value="تسویه شده">تسویه شده (نقدی)</option>
+                <option value="چک ۳۰ روزه">چک ۳۰ روزه / اعتباری</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">انصراف</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">ثبت خرید و افزایش موجودی انبار</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function openQuickRestockModal(productId, suggestedQty) {
+      openNewPurchaseModal(productId, suggestedQty);
+    }
+
+    function handleCreatePurchase(e) {
+      e.preventDefault();
+      const productId = document.getElementById('pur-product').value;
+      const supplier = document.getElementById('pur-supplier').value.trim();
+      const qty = Math.max(1, Number(document.getElementById('pur-qty').value));
+      const unitCost = Number(document.getElementById('pur-cost').value);
+      const status = document.getElementById('pur-status').value;
+
+      const body = { productId, supplier, qty, unitCost, status };
+      mutate(() => api('/purchases', { method: 'POST', body }),
+        { reload: ['purchases', 'products', 'analytics'], success: 'خرید ثبت شد و موجودی انبار به‌روز شد.' });
+    }
+
+    // ============================================================================
+    // 10. VIEW 6: SALES ANALYTICS & SMART REORDER RECOMMENDATIONS (تحلیل فروش و پیشنهاد خرید)
+    // ============================================================================
+    function renderAnalyticsView() {
+      const analytics = computeProductAnalytics();
+      const reorderList = analytics.filter(a => a.suggestedOrderQty > 0).sort((a, b) => b.sales30d - a.sales30d);
+      const topSellers = [...analytics].filter(a => a.sales30d >= 20).sort((a, b) => b.sales30d - a.sales30d);
+      const slowMovers = [...analytics].filter(a => a.sales30d <= 5).sort((a, b) => a.sales30d - b.sales30d);
+
+      return `
+        <div class="space-y-6 fade-in">
+
+          <!-- Transparent Calculation Method Banner -->
+          <div class="bg-gradient-to-l from-indigo-900 via-indigo-800 to-slate-900 text-white p-6 rounded-2xl shadow-md">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-2 max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-[11px] font-bold">
+                  <span>موتور تحلیل آماری و تصمیم‌يار خرید (بر پایه محاسبات شفاف)</span>
+                </div>
+                <h3 class="text-lg font-black">تحلیل سرعت فروش ۳۰ روزه و پیشنهاد هوشمند خرید مجدد کالا</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  این بخش بدون ادعای مبهم، دقیقاً بر اساس <strong>تعداد فروش ثبت‌شده در ۳۰ روز گذشته</strong>، <strong>نرخ مصرف روزانه</strong> و <strong>موجودی فعلی انبار</strong> محاسبه می‌کند که هر محصول تا چند روز آینده پاسخ‌گوی تقاضای مشتریان است و چه تعدادی باید مجدداً از تأمین‌کننده خریداری شود.
+                </p>
+              </div>
+              <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl p-4 text-xs space-y-1.5 shrink-0">
+                <div class="font-bold text-indigo-200">فرمول محاسباتی سیستم:</div>
+                <div>• نرخ فروش روزانه = فروش ۳۰ روزه ÷ ۳۰</div>
+                <div>• دوام موجودی فعلی = موجودی فعلی ÷ نرخ فروش روزانه</div>
+                <div>• پیشنهاد خرید = تقاضای دوره بعد + حداقل موجودی − موجودی فعلی</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Reorder Recommendation Cards -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-slate-900">پیشنهادهای فوری خرید مجدد (${toPersianNum(reorderList.length)} محصول نیازمند شارژ)</h3>
+              <span class="text-xs text-slate-500">محاسبه‌شده بر اساس داده‌های زنده سفارش‌ها و انبار</span>
+            </div>
+
+            ${reorderList.length === 0 ? `
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center text-emerald-800 text-xs font-bold">
+                موجودی تمام محصولات پرفروش فروشگاه برای ۳۰ روز آینده کافی است و نیازی به خرید فوری نیست.
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${reorderList.map(item => `
+                  <div class="bg-white rounded-2xl border-2 border-rose-200 p-5 flex flex-col justify-between gap-4">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                          <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-[11px]">اولویت خرید بالا</span>
+                          <h4 class="font-black text-slate-900 text-sm">${item.name}</h4>
+                        </div>
+                        <span class="text-[11px] text-slate-400 font-mono">${item.code}</span>
+                      </div>
+
+                      <!-- Natural Language Insight Box -->
+                      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-800 leading-7">
+                        «محصول <strong class="text-indigo-700">${item.name}</strong> در ۳۰ روز گذشته <strong class="text-slate-950 underline decoration-indigo-400">${toPersianNum(item.sales30d)} عدد</strong> فروش داشته است.
+                        موجودی فعلی <strong class="text-rose-600">${toPersianNum(item.stock)} عدد</strong> است (کفاف حدود ${toPersianNum(item.daysOfStockLeft)} روز آینده).
+                        پیشنهاد می‌شود <strong class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">${toPersianNum(item.suggestedOrderQty)} عدد دیگر</strong> خریداری شود.»
+                      </div>
+
+                      <div class="grid grid-cols-3 gap-2 mt-3 text-center text-[11px]">
+                        <div class="bg-slate-50 p-2 rounded-lg">
+                          <span class="text-slate-400 block">سرعت فروش روزانه</span>
+                          <strong class="text-slate-800">${toPersianNum(item.dailySalesRate)} عدد/روز</strong>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-lg">
+                          <span class="text-slate-400 block">سرمایه موردنیاز خرید</span>
+                          <strong class="text-slate-800">${formatPrice(item.suggestedOrderQty * item.buyPrice)}</strong>
+                        </div>
+                        <div class="bg-emerald-50/70 p-2 rounded-lg">
+                          <span class="text-emerald-700 block">سود ناخالص پیش‌بینی</span>
+                          <strong class="text-emerald-800">+${formatPrice(item.suggestedOrderQty * item.unitProfit)}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                      <span class="text-[11px] text-slate-500">حداقل موجودی تعریف‌شده: ${toPersianNum(item.minStock)} عدد</span>
+                      <button onclick="openQuickRestockModal('${item.id}', ${item.suggestedOrderQty})" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs transition">
+                        ثبت سفارش خرید (${toPersianNum(item.suggestedOrderQty)} عدد) ←
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Top-Selling vs Slow-Moving Comparison Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Top Sellers -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h4 class="text-sm font-extrabold text-emerald-800">محصولات پرفروش و سودآور (ستاره‌های فروشگاه)</h4>
+                  <p class="text-[11px] text-slate-500 mt-0.5">کالاهایی که بیشترین گردش مالی و سود را در ۳۰ روز اخیر ایجاد کرده‌اند</p>
+                </div>
+                <span class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg">${toPersianNum(topSellers.length)} کالا</span>
+              </div>
+              <div class="space-y-3">
+                ${topSellers.map(p => `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                    <div>
+                      <div class="font-bold text-slate-900">${p.name}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">فروش ۳۰ روزه: <strong>${toPersianNum(p.sales30d)} عدد</strong> • درآمد: ${formatPrice(p.revenue30d)}</div>
+                    </div>
+                    <div class="text-left">
+                      <div class="font-extrabold text-emerald-600">+${formatPrice(p.totalProfit30d)}</div>
+                      <div class="text-[10px] text-slate-400">سود ناخالص ۳۰ روزه</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Slow Movers -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h4 class="text-sm font-extrabold text-amber-800">محصولات کم‌فروش و راکد (هشدار خواب سرمایه)</h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">کالاهایی با موجودی بالا و سرعت فروش پایین که سرمایه شما را قفل کرده‌اند</p>
+                  </div>
+                  <span class="text-xs font-bold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-lg">${toPersianNum(slowMovers.length)} کالا</span>
+                </div>
+                <div class="space-y-3">
+                  ${slowMovers.map(p => `
+                    <div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200/70 flex items-center justify-between text-xs">
+                      <div>
+                        <div class="font-bold text-slate-900">${p.name}</div>
+                        <div class="text-[11px] text-slate-600 mt-1">
+                          فروش ۳۰ روزه: <strong class="text-rose-600">فقط ${toPersianNum(p.sales30d)} عدد</strong> • موجودی انبار: <strong>${toPersianNum(p.stock)} عدد</strong>
+                        </div>
+                      </div>
+                      <div class="text-left">
+                        <div class="font-extrabold text-amber-800">${formatPrice(p.tiedCapital)}</div>
+                        <div class="text-[10px] text-amber-700">سرمایه قفل‌شده در انبار</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                <strong class="text-slate-900">پیشنهاد مدیریتی سیستم:</strong> از خرید مجدد کالاهای کم‌فروش خودداری کنید و با برگزاری حراج استوری یا باندل کردن آن‌ها با کالاهای پرفروش، سرمایه قفل‌شده را آزاد نمایید.
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Analytical Matrix Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100">
+              <h3 class="text-sm font-extrabold text-slate-900">جدول کامل مقایسه سرعت فروش و کفایت موجودی تمام کالاها</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3.5 px-4 font-bold">نام محصول</th>
+                    <th class="py-3.5 px-4 font-bold text-center">فروش ۳۰ روزه</th>
+                    <th class="py-3.5 px-4 font-bold text-center">نرخ فروش روزانه</th>
+                    <th class="py-3.5 px-4 font-bold text-center">موجودی فعلی</th>
+                    <th class="py-3.5 px-4 font-bold text-center">کفایت موجودی (روز)</th>
+                    <th class="py-3.5 px-4 font-bold">وضعیت گردش کالا</th>
+                    <th class="py-3.5 px-4 font-bold text-center">تعداد پیشنهادی خرید</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${analytics.map(a => `
+                    <tr class="hover:bg-slate-50/80 transition">
+                      <td class="py-3.5 px-4 font-extrabold text-slate-900">${a.name}</td>
+                      <td class="py-3.5 px-4 text-center font-bold text-indigo-600">${toPersianNum(a.sales30d)} عدد</td>
+                      <td class="py-3.5 px-4 text-center text-slate-600">${toPersianNum(a.dailySalesRate)} در روز</td>
+                      <td class="py-3.5 px-4 text-center font-bold ${a.stock <= a.minStock ? 'text-rose-600' : 'text-slate-800'}">${toPersianNum(a.stock)} عدد</td>
+                      <td class="py-3.5 px-4 text-center font-semibold">${a.daysOfStockLeft > 120 ? 'بیش از ۱۲۰ روز' : `${toPersianNum(a.daysOfStockLeft)} روز`}</td>
+                      <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          a.velocityColor === 'emerald'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : a.velocityColor === 'rose'
+                              ? 'bg-amber-50 text-amber-700'
+                              : 'bg-indigo-50 text-indigo-700'
+                        }">${a.velocityStatus}</span>
+                      </td>
+                      <td class="py-3.5 px-4 text-center">
+                        ${a.suggestedOrderQty > 0
+                          ? `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-black">${toPersianNum(a.suggestedOrderQty)} عدد خرید شود</span>`
+                          : `<span class="text-slate-400 font-medium">نیاز به خرید ندارد</span>`
+                        }
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    // ============================================================================
+    // 11. VIEW 7: FINANCIAL MANAGEMENT & PROFIT CALCULATION (مدیریت مالی و محاسبه سود)
+    // ============================================================================
+    function renderFinanceView() {
+      const m = computeFinancialMetrics();
+      const unpaidOrders = state.orders.filter(o => o.paymentStatus === 'در انتظار پرداخت' && o.shippingStatus !== 'لغو شده');
+      const custMap = getCustomerMap();
+      const prodMap = getProductMap();
+
+      // Product-level COGS breakdown for transparency
+      const validOrders = getValidOrders();
+      const productFinancialBreakdown = state.products.map(p => {
+        const pOrders = validOrders.filter(o => o.productId === p.id);
+        const qtySold = pOrders.reduce((s, o) => s + Number(o.qty), 0);
+        const rev = pOrders.reduce((s, o) => s + (Number(o.qty) * Number(o.unitPrice)), 0);
+        const cogs = pOrders.reduce((s, o) => s + o.qty * unitCostOf(o, prodMap), 0);
+        const gross = rev - cogs;
+        return { ...p, qtySold, rev, cogs, gross };
+      }).filter(x => x.qtySold > 0);
+
+      return `
+        <div class="space-y-6 fade-in">
+
+          <!-- Net Profit Formula Showcase Banner -->
+          <div class="bg-white rounded-2xl border-2 border-indigo-100 p-6 shadow-2xs">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <span class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">محاسبه استاندارد حسابداری فروشگاهی</span>
+                <h3 class="text-lg font-black text-slate-900 mt-2">صورت سود و زیان (P&L) و محاسبه دقیق سود خالص</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  بهای تمام‌شده کالاهای فروخته‌شده دقیقاً بر اساس <strong>قیمت خرید ثبت‌شده هر محصول</strong> محاسبه می‌شود، نه قیمت فروش.
+                </p>
+              </div>
+              <button onclick="openNewExpenseModal()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs shrink-0">
+                + ثبت هزینه جانبی جدید (بسته‌بندی، ارسال، تبلیغ)
+              </button>
+            </div>
+
+            <!-- Interactive Formula Visual Blocks -->
+            <div class="grid grid-cols-1 md:grid-cols-7 gap-3 items-center mt-5 text-center">
+              <!-- Revenue -->
+              <div class="md:col-span-2 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+                <div class="text-xs font-bold text-indigo-900">درآمد حاصل از فروش</div>
+                <div class="text-base font-black text-indigo-700 mt-1">${formatPrice(m.totalRevenue)}</div>
+                <div class="text-[10px] text-indigo-600 mt-1">${toPersianNum(m.validOrdersCount)} سفارش معتبر (${toPersianNum(m.totalItemsSold)} کالا)</div>
+              </div>
+
+              <div class="text-xl font-black text-slate-400">−</div>
+
+              <!-- COGS -->
+              <div class="md:col-span-1 p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+                <div class="text-[11px] font-bold text-amber-900">بهای خرید کالای فروخته‌شده</div>
+                <div class="text-sm font-black text-amber-700 mt-1">${formatPrice(m.totalCOGS)}</div>
+                <div class="text-[10px] text-amber-700 mt-1">سود ناخالص: ${formatPrice(m.grossProfit, false)}</div>
+              </div>
+
+              <div class="text-xl font-black text-slate-400">−</div>
+
+              <!-- Operating Expenses -->
+              <div class="md:col-span-1 p-4 rounded-2xl bg-rose-50/70 border border-rose-200">
+                <div class="text-[11px] font-bold text-rose-900">سایر هزینه‌های جانبی</div>
+                <div class="text-sm font-black text-rose-700 mt-1">${formatPrice(m.totalExpenses)}</div>
+                <div class="text-[10px] text-rose-600 mt-1">${toPersianNum(state.expenses.length)} ردیف هزینه ثبت‌شده</div>
+              </div>
+
+              <!-- Net Profit Result -->
+              <div class="md:col-span-1 p-4 rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
+                <div class="text-xs font-bold text-emerald-100">= سود خالص نهایی</div>
+                <div class="text-base font-black mt-1">${formatPrice(m.netProfit)}</div>
+                <div class="text-[10px] text-emerald-100 mt-1">حاشیه سود خالص: ${toPersianNum(m.netMargin)}٪</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paid vs Unpaid Receivables & Operating Expenses -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Customer Payment Tracking (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h4 class="text-sm font-extrabold text-slate-900">وضعیت تسویه مشتریان (دریافت‌شده / در انتظار)</h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">پیگیری سفارش‌هایی که بیعانه داده‌اند یا هنوز واریز نکرده‌اند</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                  <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div class="text-[11px] text-emerald-700 font-bold">مبالغ دریافت‌شده (نقد در حساب)</div>
+                    <div class="text-sm font-black text-emerald-800 mt-1">${formatPrice(m.paidRevenue)}</div>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                    <div class="text-[11px] text-amber-800 font-bold">مطالبات پرداخت‌نشده مشتریان</div>
+                    <div class="text-sm font-black text-amber-700 mt-1">${formatPrice(m.unpaidRevenue)}</div>
+                  </div>
+                </div>
+
+                <div class="text-xs font-bold text-slate-700 mb-2">فهرست سفارش‌های در انتظار پرداخت (${toPersianNum(unpaidOrders.length)} مورد):</div>
+                <div class="space-y-2.5 max-h-60 overflow-y-auto">
+                  ${unpaidOrders.length === 0 ? `
+                    <div class="p-4 rounded-xl bg-slate-50 text-center text-slate-400 text-xs">تمام سفارش‌های فعال تسویه شده‌اند!</div>
+                  ` : unpaidOrders.map(o => {
+                    const c = orderCustomer(o, custMap);
+                    return `
+                      <div class="p-3 rounded-xl bg-amber-50/50 border border-amber-200/80 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                          <div class="font-bold text-slate-900">${c.name} <span class="text-indigo-600">(${o.number})</span></div>
+                          <div class="text-[11px] text-slate-500 mt-0.5">مبلغ: <strong>${formatPrice(o.qty * o.unitPrice)}</strong> • ${o.channel}</div>
+                        </div>
+                        <button onclick="quickUpdateOrderPayment('${o.id}', 'پرداخت شده')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shrink-0 transition">
+                          ✓ تأیید دریافت وجه
+                        </button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+                با کلیک بر روی «تأیید دریافت وجه»، مبلغ سفارش فوراً از بخش مطالبات به موجودی نقد منتقل می‌شود.
+              </div>
+            </div>
+
+            <!-- Operating & Side Expenses Table (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                  <div>
+                    <h4 class="text-sm font-extrabold text-slate-900">ریز هزینه‌های جانبی فروشگاه</h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">بسته‌بندی، ارسال پستی، تبلیغات اینستاگرام و تولید محتوا</p>
+                  </div>
+                  <button onclick="openNewExpenseModal()" class="text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 px-3 py-1.5 rounded-xl transition">+ افزودن هزینه</button>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-right text-xs">
+                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                      <tr>
+                        <th class="py-3 px-4 font-bold">عنوان هزینه</th>
+                        <th class="py-3 px-4 font-bold">دسته‌بندی</th>
+                        <th class="py-3 px-4 font-bold">مبلغ</th>
+                        <th class="py-3 px-4 font-bold">تاریخ</th>
+                        <th class="py-3 px-4 font-bold text-center">حذف</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${state.expenses.map(exp => `
+                        <tr class="hover:bg-slate-50/80">
+                          <td class="py-3 px-4">
+                            <div class="font-bold text-slate-900">${exp.title}</div>
+                            <div class="text-[10px] text-slate-400">${exp.note || ''}</div>
+                          </td>
+                          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">${exp.category}</span></td>
+                          <td class="py-3 px-4 font-extrabold text-rose-600">${formatPrice(exp.amount)}</td>
+                          <td class="py-3 px-4 text-slate-500">${exp.date}</td>
+                          <td class="py-3 px-4 text-center">
+                            <button onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-600 p-1">✕</button>
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-600">جمع کل هزینه‌های جانبی:</span>
+                <span class="font-black text-rose-700">${formatPrice(m.totalExpenses)}</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Detailed COGS & Gross Profit Breakdown Table by Product -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100">
+              <h4 class="text-sm font-extrabold text-slate-900">جدول شفاف محاسبه بهای تمام‌شده (COGS) و سود ناخالص به تفکیک هر کالا</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">نشان می‌دهد هر محصول در سفارش‌های فعلی چقدر فروش داشته، چقدر هزینه خرید برده و چقدر سود ناخالص ایجاد کرده است.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4 font-bold">نام محصول</th>
+                    <th class="py-3 px-4 font-bold text-center">تعداد فروخته‌شده در سفارش‌ها</th>
+                    <th class="py-3 px-4 font-bold">قیمت خرید واحد</th>
+                    <th class="py-3 px-4 font-bold">قیمت فروش واحد</th>
+                    <th class="py-3 px-4 font-bold">درآمد فروش محصول</th>
+                    <th class="py-3 px-4 font-bold">بهای تمام‌شده خرید (COGS)</th>
+                    <th class="py-3 px-4 font-bold">سود ناخالص حاصل</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${productFinancialBreakdown.map(row => `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="py-3 px-4 font-bold text-slate-900">${row.name}</td>
+                      <td class="py-3 px-4 text-center font-bold text-indigo-600">${toPersianNum(row.qtySold)} عدد</td>
+                      <td class="py-3 px-4 text-slate-600">${formatPrice(row.buyPrice)}</td>
+                      <td class="py-3 px-4 text-slate-800 font-semibold">${formatPrice(row.sellPrice)}</td>
+                      <td class="py-3 px-4 font-bold text-slate-900">${formatPrice(row.rev)}</td>
+                      <td class="py-3 px-4 font-bold text-amber-700">${formatPrice(row.cogs)}</td>
+                      <td class="py-3 px-4 font-black text-emerald-700">+${formatPrice(row.gross)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    function openNewExpenseModal() {
+      openModal(`
+        <form onsubmit="handleCreateExpense(event)" class="p-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">ثبت هزینه جانبی جدید</h3>
+              <p class="text-xs text-slate-500 mt-0.5">ثبت هزینه‌های بسته‌بندی، ارسال، تبلیغات و کسر خودکار از سود خالص</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1.5">عنوان هزینه</label>
+              <input id="exp-title" type="text" required placeholder="مثلاً: خرید کارتن و چسب پهن" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">دسته‌بندی هزینه</label>
+              <select id="exp-cat" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                <option value="بسته‌بندی">بسته‌بندی</option>
+                <option value="ارسال و حمل‌ونقل">ارسال و حمل‌ونقل</option>
+                <option value="تبلیغات و بازاریابی">تبلیغات و بازاریابی</option>
+                <option value="تولید محتوا">تولید محتوا و عکاسی</option>
+                <option value="اداری و نرم‌افزار">اداری و نرم‌افزار</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">مبلغ هزینه (تومان)</label>
+              <input id="exp-amount" type="number" min="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1.5">توضیحات</label>
+              <input id="exp-note" type="text" placeholder="توضیح اختیاری..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">انصراف</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">ثبت هزینه و به‌روزرسانی سود خالص</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleCreateExpense(e) {
+      e.preventDefault();
+      const body = {
+        title: document.getElementById('exp-title').value.trim(),
+        category: document.getElementById('exp-cat').value,
+        amount: Number(document.getElementById('exp-amount').value),
+        note: document.getElementById('exp-note').value.trim()
+      };
+      mutate(() => api('/expenses', { method: 'POST', body }), { reload: ['expenses', 'analytics'], success: 'هزینه ثبت شد.' });
+    }
+
+    function deleteExpense(expId) {
+      if (!confirm('این هزینه حذف شود؟')) return;
+      mutate(() => api(`/expenses/${expId}`, { method: 'DELETE' }), { reload: ['expenses', 'analytics'], success: 'هزینه حذف شد.' });
+    }
+
+    // ============================================================================
+    // 12. VIEW 8: SETTINGS
+    // ============================================================================
+    function renderSettingsView() {
+      const s = state.shopInfo;
+      const field = (id, label, value, type = 'text', extra = '') => `
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">${label}</label>
+          <input id="${id}" type="${type}" value="${value}" ${extra} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+        </div>`;
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-6">
+            <h3 class="text-base font-extrabold text-slate-900">تنظیمات عمومی فروشگاه و پارامترهای تحلیل</h3>
+            <p class="text-xs text-slate-500 mt-1">تغییر مشخصات فروشگاه و بازه زمانی پیش‌بینی خرید کالا</p>
+            <form onsubmit="handleSaveSettings(event)" class="space-y-4 mt-5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${field('set-name', 'نام فروشگاه', s.name, 'text', 'required')}
+                ${field('set-owner', 'نام مدیر فروشگاه', s.owner)}
+                ${field('set-ig', 'صفحه اینستاگرام', s.instagram, 'text', 'dir="ltr"')}
+                ${field('set-wa', 'شماره واتساپ پشتیبانی', s.whatsapp)}
+                ${field('set-web', 'وب‌سایت', s.website, 'text', 'dir="ltr"')}
+                ${field('set-days', 'افق زمانی پیش‌بینی خرید مجدد (روز)', s.defaultLeadDays, 'number', 'min="7" max="90"')}
+                ${field('set-pack', 'هزینه پیش‌فرض بسته‌بندی هر سفارش (تومان)', s.defaultPackagingCost, 'number', 'min="0"')}
+              </div>
+              <div class="pt-4 border-t border-slate-100 flex justify-end">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-xs">ذخیره تنظیمات فروشگاه</button>
+              </div>
+            </form>
+          </div>
+          ${renderCategoryManager()}
+        </div>`;
+    }
+
+    function handleSaveSettings(e) {
+      e.preventDefault();
+      const val = id => document.getElementById(id).value.trim();
+      const body = {
+        name: val('set-name'), owner: val('set-owner'), instagram: val('set-ig'), whatsapp: val('set-wa'), website: val('set-web'),
+        defaultLeadDays: Number(val('set-days') || 30), defaultPackagingCost: Number(val('set-pack') || 0)
+      };
+      mutate(() => api('/settings', { method: 'PUT', body }), { reload: ['settings'], success: 'تنظیمات فروشگاه ذخیره شد.' });
+    }
+
+    // ----- Categories -----
+    function renderCategoryManager() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5">
+          <h3 class="text-sm font-extrabold text-slate-900">مدیریت دسته‌بندی‌ها</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">دسته‌بندی‌های دلخواه متناسب با نوع فروشگاه خود بسازید.</p>
+          <form onsubmit="handleAddCategory(event)" class="flex gap-2 mt-3">
+            <input name="name" required maxlength="60" placeholder="نام دسته‌بندی جدید..." class="flex-1 min-w-0 px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50" />
+            <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-xl shrink-0">+ افزودن</button>
+          </form>
+          <div class="flex flex-wrap gap-2 mt-3">
+            ${state.categories.length === 0 ? '<span class="text-xs text-slate-400">هنوز دسته‌بندی ثبت نشده است.</span>' : state.categories.map(c => `
+              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold text-xs">
+                ${c.name}
+                <button type="button" onclick="deleteCategory('${c.id}')" title="حذف دسته‌بندی" class="text-slate-400 hover:text-rose-600">✕</button>
+              </span>`).join('')}
+          </div>
+        </div>`;
+    }
+    function handleAddCategory(e) {
+      e.preventDefault();
+      const name = e.target.elements.name.value.trim();
+      if (!name) return;
+      mutate(() => api('/categories', { method: 'POST', body: { name } }), { reload: ['categories'], success: 'دسته‌بندی اضافه شد.' });
+    }
+    function deleteCategory(id) {
+      const c = state.categories.find(x => x.id === id);
+      if (!c || !confirm(`دسته‌بندی «${unesc(c.name)}» حذف شود؟`)) return;
+      if (productFilters.category === id) productFilters.category = 'all';
+      mutate(() => api(`/categories/${id}`, { method: 'DELETE' }), { reload: ['categories', 'products'], success: 'دسته‌بندی حذف شد.' });
+    }
+
+    // ============================================================================
+    // 13. SUBSCRIPTION
+    // ============================================================================
+    function subscriptionInfo() {
+      const s = state.subscription || {};
+      const expiresAt = s.expiresAt || s.planExpiresAt || s.endDate;
+      const plan = String(s.plan || 'FREE').toUpperCase();
+      return {
+        plan, expiresAt,
+        products: s.usage?.products ?? state.products.length,
+        orders: s.usage?.orders ?? state.orders.length,
+        productLimit: s.limits?.products ?? PLAN_DEFAULTS.productLimit,
+        orderLimit: s.limits?.orders ?? PLAN_DEFAULTS.orderLimit,
+        price: Number(s.price || s.proPrice || PLAN_DEFAULTS.price),
+        cardNumber: s.cardNumber || PLAN_DEFAULTS.cardNumber,
+        cardOwner: s.cardOwner || PLAN_DEFAULTS.cardOwner
+      };
+    }
+
+    const paymentStatusBadge = st => {
+      const m = { PENDING: ['در انتظار تأیید', 'bg-amber-50 text-amber-700 border-amber-200'], APPROVED: ['تأیید شده', 'bg-emerald-50 text-emerald-700 border-emerald-200'], REJECTED: ['رد شده', 'bg-rose-50 text-rose-700 border-rose-200'] };
+      const [label, cls] = m[st] || [st, 'bg-slate-100 text-slate-700 border-slate-200'];
+      return `<span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border whitespace-nowrap ${cls}">${label}</span>`;
+    };
+
+    function renderSubscriptionView() {
+      if (!state.subscription) return `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500">اطلاعات اشتراک دریافت نشد. <button onclick="refresh('subscription')" class="text-indigo-600 font-bold">تلاش دوباره</button></div>`;
+      const s = subscriptionInfo();
+      const isPro = s.plan === 'PRO';
+      const bar = (used, limit, unit) => {
+        const pct = Math.min(100, Math.round((used / (limit || 1)) * 100));
+        return `<div>
+          <div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-700">${toPersianNum(used)} از ${toPersianNum(limit)} ${unit} ثبت‌شده</span><span class="text-slate-400">${toPersianNum(pct)}٪</span></div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full ${pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-indigo-600'}" style="width:${pct}%"></div></div>
+        </div>`;
+      };
+      return `
+        <div class="space-y-6 fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-6 space-y-5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">پلن فعلی فروشگاه</h3>
+                <span class="px-3 py-1 rounded-full text-xs font-black ${isPro ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}">${isPro ? 'PRO • حرفه‌ای' : 'FREE • رایگان'}</span>
+              </div>
+              ${isPro
+                ? `<p class="text-sm text-slate-600">اشتراک حرفه‌ای شما تا <strong class="text-slate-900">${faDate(s.expiresAt)}</strong> فعال است.</p>`
+                : bar(s.products, s.productLimit, 'محصول') + bar(s.orders, s.orderLimit, 'سفارش')}
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-indigo-100 shadow-2xs p-6">
+              <h3 class="text-base font-extrabold text-slate-900">${isPro ? 'تمدید' : 'ارتقا به'} پلن حرفه‌ای (ماهانه)</h3>
+              <p class="text-xs text-slate-500 mt-1">مبلغ را کارت‌به‌کارت کنید و مشخصات فیش را ثبت نمایید.</p>
+              <div class="mt-4 rounded-2xl p-4 bg-gradient-to-l from-indigo-700 to-slate-900 text-white">
+                <div class="text-[11px] text-indigo-200">${s.cardOwner}</div>
+                <div class="text-lg font-black tracking-widest mt-2" dir="ltr">${s.cardNumber}</div>
+                <div class="text-sm font-bold mt-2">مبلغ: ${formatPrice(s.price)}</div>
+              </div>
+              <form onsubmit="handlePaymentRequest(event)" class="mt-4 space-y-3 text-xs">
+                <input name="trackingCode" required minlength="4" inputmode="numeric" placeholder="کد پیگیری / ۴ رقم آخر کارت" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+                <input name="note" placeholder="توضیحات (اختیاری)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+                <button class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">ثبت فیش و درخواست فعال‌سازی</button>
+              </form>
+            </div>
+          </div>
+          ${paymentsTable('تاریخچه درخواست‌های پرداخت', state.payments, false)}
+        </div>`;
+    }
+
+    function handlePaymentRequest(e) {
+      e.preventDefault();
+      const f = e.target.elements;
+      const body = { amount: subscriptionInfo().price, trackingCode: toLatinDigits(f.trackingCode.value.trim()), note: f.note.value.trim() };
+      mutate(() => api('/subscription/request', { method: 'POST', body }), { reload: ['subscription'], success: 'درخواست ثبت شد و در انتظار تأیید است.' });
+    }
+
+    function paymentsTable(title, rows, admin) {
+      const heads = [...(admin ? ['نام فروشگاه', 'ایمیل'] : []), 'مبلغ', 'کد پیگیری', 'وضعیت', 'تاریخ', ...(admin ? ['عملیات'] : [])];
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">${title}</h3>
+            <button onclick="refresh('${admin ? 'admin' : 'subscription'}')" class="text-xs font-bold text-indigo-600">به‌روزرسانی</button>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr>${heads.map(h => `<th class="py-3 px-4 font-bold whitespace-nowrap">${h}</th>`).join('')}</tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rows.length === 0 ? `<tr><td colspan="${heads.length}" class="py-8 text-center text-slate-400">درخواستی ثبت نشده است.</td></tr>` : rows.map(r => `
+                <tr>
+                  ${admin ? `<td class="py-3 px-4 font-bold text-slate-900">${r.shopName}</td><td class="py-3 px-4" dir="ltr">${r.email}</td>` : ''}
+                  <td class="py-3 px-4 font-bold whitespace-nowrap">${formatPrice(r.amount)}</td>
+                  <td class="py-3 px-4 font-mono">${r.trackingCode}${r.note ? `<div class="text-[10px] text-slate-400">${r.note}</div>` : ''}</td>
+                  <td class="py-3 px-4">${paymentStatusBadge(r.status)}</td>
+                  <td class="py-3 px-4 text-slate-500">${r.date}</td>
+                  ${admin ? `<td class="py-3 px-4">${r.status === 'PENDING' ? `<div class="flex gap-1.5 whitespace-nowrap">
+                    <button onclick="reviewPayment('${r.id}', 'approve')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">تأیید و فعال‌سازی ۳۰ روزه</button>
+                    <button onclick="reviewPayment('${r.id}', 'reject')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">رد درخواست</button>
+                  </div>` : '-'}</td>` : ''}
+                </tr>`).join('')}
+            </tbody>
+          </table></div>
+        </div>`;
+    }
+
+    // ============================================================================
+    // 14. SUPER ADMIN
+    // ============================================================================
+    function renderAdminView() {
+      return `<div class="space-y-6 fade-in">${paymentsTable('درخواست‌های پرداخت کارت‌به‌کارت فروشگاه‌ها', state.adminPayments, true)}</div>`;
+    }
+    function reviewPayment(id, action) {
+      if (!confirm(action === 'approve' ? 'پرداخت تأیید و پلن ۳۰ روزه فعال شود؟' : 'این درخواست رد شود؟')) return;
+      mutate(() => api(`/admin/payments/${id}/${action}`, { method: 'POST' }), {
+        reload: ['admin'], success: action === 'approve' ? 'درخواست تأیید و اشتراک فعال شد.' : 'درخواست رد شد.'
+      });
+    }
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
