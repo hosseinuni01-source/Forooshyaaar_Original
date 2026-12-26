@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Shop {
+  id                   String                @id @default(cuid())
+  name                 String
+  ownerName            String
+  email                String                @unique
+  passwordHash         String
+  role                 String                @default("USER") // "USER" | "SUPER_ADMIN"
+  plan                 String                @default("FREE") // "FREE" | "PRO"
+  planExpiresAt        DateTime?
+  instagram            String?
+  whatsapp             String?
+  website              String?
+  defaultLeadDays      Int                   @default(30)
+  defaultPackagingCost Int                   @default(18000)
+  createdAt            DateTime              @default(now())
+
+  subscriptionPayments SubscriptionPayment[]
+  categories           Category[]
+  products             Product[]
+  customers            Customer[]
+  orders               Order[]
+  purchases            Purchase[]
+  expenses             Expense[]
+}
+
+model SubscriptionPayment {
+  id           String    @id @default(cuid())
+  shopId       String
+  shop         Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  amount       Int
+  planName     String    @default("PRO_MONTHLY")
+  trackingCode String
+  status       String    @default("PENDING") // "PENDING" | "APPROVED" | "REJECTED"
+  note         String?
+  createdAt    DateTime  @default(now())
+  reviewedAt   DateTime?
+
+  @@index([shopId])
+  @@index([status])
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  shopId   String
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name     String
+  products Product[]
+
+  @@index([shopId])
+}
+
+model Product {
+  id           String     @id @default(cuid())
+  shopId       String
+  shop         Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  categoryId   String?
+  category     Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  code         String
+  name         String
+  buyPrice     Int
+  sellPrice    Int
+  stock        Int        @default(0)
+  minStock     Int        @default(5)
+  baseSales30d Int        @default(0)
+  attributes   String     @default("[]") // JSON: [{"key":"رنگ","value":"مشکی"}]
+
+  orders       Order[]
+  purchases    Purchase[]
+
+  @@unique([shopId, code])
+  @@index([shopId])
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  city      String?
+  address   String?
+  instagram String?
+  createdAt DateTime @default(now())
+
+  orders    Order[]
+
+  @@index([shopId])
+}
+
+model Order {
+  id             String   @id @default(cuid())
+  shopId         String
+  shop           Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  orderCode      String
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  qty            Int
+  unitPrice      Int
+  unitCost       Int
+  channel        String   @default("اینستاگرام")
+  paymentStatus  String   @default("PAID")    // "PAID" | "UNPAID" | "PENDING" | "REFUNDED"
+  shippingStatus String   @default("PENDING") // "PENDING" | "PACKING" | "SHIPPED" | "DELIVERED" | "CANCELLED"
+  date           DateTime @default(now())
+  note           String?
+  createdAt      DateTime @default(now())
+
+  @@index([shopId])
+  @@index([shopId, date])
+}
+
+model Purchase {
+  id           String   @id @default(cuid())
+  shopId       String
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  purchaseCode String
+  supplier     String
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  qty          Int
+  unitCost     Int
+  date         DateTime @default(now())
+  status       String   @default("RECEIVED") // "RECEIVED" | "PENDING" | "CANCELLED"
+  createdAt    DateTime @default(now())
+
+  @@index([shopId])
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  title     String
+  category  String
+  amount    Int
+  date      DateTime @default(now())
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([shopId])
+  @@index([shopId, date])
+}
