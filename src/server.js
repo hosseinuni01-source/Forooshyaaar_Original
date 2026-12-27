@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 
@@ -45,6 +46,13 @@ app.use('/api/orders', ordersRoutes);
 app.use('/api/purchases', purchasesRoutes);
 app.use('/api/expenses', expensesRoutes);
 app.use('/api/analytics', analyticsRoutes);
+
+// Serve frontend
+app.use(express.static(path.join(__dirname, '..', 'public')));
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api')) return next();
+  res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
+});
 
 // 404 handler
 app.use((req, res) => {
